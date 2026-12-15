@@ -4,10 +4,6 @@ import { isMailConfigured } from "@/lib/mail";
 import { createAdminClient, isServiceRoleConfigured } from "@/utils/supabase/admin";
 import { isSupabaseConfigured } from "@/utils/supabase/env";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-export const maxDuration = 60;
-
 export async function GET(request: Request): Promise<NextResponse> {
   if (!authorizeCron(request)) {
     return NextResponse.json({ error: "Nicht autorisiert." }, { status: 401 });
