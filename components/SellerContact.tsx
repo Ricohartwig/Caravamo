@@ -32,9 +32,9 @@ export function SellerContact({
   const ownListing = viewerId !== null && viewerId === sellerId;
 
   return (
-    <aside className="h-fit rounded-2xl border border-line bg-card p-5 lg:sticky lg:top-24">
-      <p className="text-sm font-medium text-muted">Verkäufer</p>
-      <h2 className="mt-1 text-lg font-semibold">
+    <aside className="h-fit rounded-[1.35rem] border border-line bg-card p-5 shadow-[0_10px_30px_rgba(15,26,22,0.05)] lg:sticky lg:top-28">
+      <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">Verkäufer</p>
+      <h2 className="font-display mt-2 text-xl font-semibold tracking-tight">
         {sellerHref ? (
           <Link href={sellerHref} className="hover:underline">
             {sellerName}

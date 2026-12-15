@@ -16,8 +16,7 @@ import {
   type VehicleFilters,
 } from "@/lib/filters";
 
-const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-line bg-foam px-3 py-3 text-base text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine";
+const fieldClassName = "field-control";
 
 const weightSliderMinKg = 750;
 
@@ -91,9 +90,10 @@ const layoutStyle = `
   }
   #filter-expand:checked ~ .search-layout .search-form {
     position: sticky;
-    top: 5rem;
-    max-height: calc(100vh - 16rem);
-    border-radius: 1rem;
+    top: 5.5rem;
+    max-height: calc(100vh - 7rem);
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 30px rgba(15, 26, 22, 0.06);
   }
 }
 @media (max-width: 1023px) {
@@ -225,7 +225,7 @@ export function SearchShell({
           action="/suche"
           method="get"
           aria-label="Filter"
-          className="search-form mb-6 grid gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="search-form mb-6 grid gap-3 rounded-[1.35rem] border border-line bg-card p-4 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:grid-cols-2 lg:grid-cols-3"
         >
           <input type="hidden" name="erweitert" value="0" />
           <input type="hidden" name="sort" value={sort} />

@@ -21,25 +21,25 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
   const compareHref = user ? "/dashboard/vergleich" : "/login?next=%2Fdashboard%2Fvergleich";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-foam">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-ink">
-          <span className="grid size-8 place-items-center rounded-lg bg-pine text-sm text-foam">C</span>
-          Caravamo
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-foam/90 backdrop-blur-md">
+      <div className="page-shell flex h-[4.25rem] items-center gap-3">
+        <Link href="/" className="flex items-center gap-2.5 font-display text-[1.05rem] font-semibold tracking-tight text-ink">
+          <span className="grid size-9 place-items-center rounded-xl bg-pine text-sm font-bold text-foam shadow-[inset_0_-1px_0_rgba(255,255,255,0.15)]">
+            C
+          </span>
+          <span>Caravamo</span>
         </Link>
 
-        <nav aria-label="Hauptnavigation" className="hidden flex-1 items-center justify-center gap-4 lg:flex">
+        <nav aria-label="Hauptnavigation" className="hidden flex-1 items-center justify-center gap-1 xl:flex">
           <NavMenu label="Fahrzeugsuche">
-            <MenuLink href="/suche">
-              Alle Angebote
-            </MenuLink>
+            <MenuLink href="/suche">Alle Angebote</MenuLink>
             {listingCategories.map((type) => (
               <MenuLink key={type} href={`/suche?type=${encodeURIComponent(type)}`}>
                 {type}
               </MenuLink>
             ))}
           </NavMenu>
-          <Link href="/haendler" className="text-sm font-medium text-muted hover:text-foreground">
+          <Link href="/haendler" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
             Händler finden
           </Link>
           <NavMenu label="Informieren">
@@ -49,17 +49,17 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               </MenuLink>
             ))}
           </NavMenu>
-          <Link href="/registrieren" className="text-sm font-medium text-muted hover:text-foreground">
+          <Link href="/registrieren" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
             Händler werden
           </Link>
           {user?.admin ? (
-            <Link href="/admin" className="text-sm font-medium text-muted hover:text-foreground">
+            <Link href="/admin" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
               Administration
             </Link>
           ) : null}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 lg:flex">
+        <div className="ml-auto hidden items-center gap-1 lg:flex">
           <IconLink href="/suche" label="Suche">
             <Search aria-hidden="true" className="size-4" />
           </IconLink>
@@ -69,16 +69,21 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
           <IconLink href={compareHref} label="Vergleich">
             <Scale aria-hidden="true" className="size-4" />
           </IconLink>
-          <AccountLinks user={user} />
+          <div className="ml-2 flex items-center gap-2">
+            <AccountLinks user={user} />
+          </div>
         </div>
 
         <details className="ml-auto lg:hidden">
-          <summary className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border border-line [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border border-line bg-card [&::-webkit-details-marker]:hidden">
             <Menu aria-hidden="true" className="size-5" />
             <span className="sr-only">Menü</span>
           </summary>
-          <nav aria-label="Mobilnavigation" className="absolute inset-x-0 top-16 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-foam px-4 py-3 shadow-lg">
-            <ul className="flex flex-col gap-1">
+          <nav
+            aria-label="Mobilnavigation"
+            className="absolute inset-x-0 top-[4.25rem] z-50 max-h-[calc(100vh-4.25rem)] overflow-y-auto border-t border-line bg-foam px-4 py-3 shadow-lg"
+          >
+            <ul className="flex flex-col gap-1 pb-4">
               <li className="px-3 pt-2 text-xs font-semibold tracking-wide text-muted">Fahrzeugsuche</li>
               <li>
                 <Link href="/suche" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
@@ -140,9 +145,9 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
 function NavMenu({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-muted marker:content-none hover:text-foreground [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-muted marker:content-none hover:bg-sand hover:text-ink [&::-webkit-details-marker]:hidden">
         {label}
-        <ChevronDown aria-hidden="true" className="size-3.5 group-open:rotate-180" />
+        <ChevronDown aria-hidden="true" className="size-3.5 transition group-open:rotate-180" />
       </summary>
       <div className="absolute left-0 top-full z-50 mt-2 min-w-52 rounded-2xl border border-line bg-card p-2 shadow-lg">
         {children}
@@ -164,7 +169,7 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
     <Link
       href={href}
       aria-label={label}
-      className="inline-flex size-10 items-center justify-center rounded-xl text-foreground hover:bg-sand"
+      className="inline-flex size-10 items-center justify-center rounded-xl text-ink hover:bg-sand"
     >
       {children}
     </Link>
@@ -174,31 +179,24 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
 function AccountLinks({
   user,
   stacked = false,
-  onNavigate,
 }: {
   user: NavbarUser | null;
   stacked?: boolean;
-  onNavigate?: () => void;
 }) {
   if (!user) {
     return (
       <>
         <Link
           href="/login"
-          onClick={onNavigate}
           className={
             stacked
               ? "block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand"
-              : "px-2 text-sm font-semibold text-foreground hover:text-pine"
+              : "px-2 text-sm font-semibold text-ink hover:text-pine"
           }
         >
           Login
         </Link>
-        <Link
-          href="/inserieren"
-          onClick={onNavigate}
-          className="inline-flex items-center justify-center rounded-xl bg-copper-dark px-3.5 py-2 text-sm font-semibold text-foam hover:bg-copper"
-        >
+        <Link href="/inserieren" className="btn-primary">
           Fahrzeug inserieren
         </Link>
       </>
@@ -212,25 +210,20 @@ function AccountLinks({
       </p>
       <Link
         href="/dashboard"
-        onClick={onNavigate}
         className={
           stacked
             ? "block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand"
-            : "text-sm font-semibold text-foreground hover:text-pine"
+            : "text-sm font-semibold text-ink hover:text-pine"
         }
       >
         Mein Konto
       </Link>
       <form action={signOut}>
-        <button type="submit" className="text-sm font-semibold text-foreground hover:text-pine">
+        <button type="submit" className="text-sm font-semibold text-ink hover:text-pine">
           Abmelden
         </button>
       </form>
-      <Link
-        href="/inserieren"
-        onClick={onNavigate}
-        className="inline-flex items-center justify-center rounded-xl bg-copper-dark px-3.5 py-2 text-sm font-semibold text-foam hover:bg-copper"
-      >
+      <Link href="/inserieren" className="btn-primary">
         Fahrzeug inserieren
       </Link>
     </div>
