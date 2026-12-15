@@ -117,7 +117,7 @@ export function renderFavoritePriceMail(input: {
     "",
     ...items.map(
       (item) =>
-        `- ${item.title}: ${formatPrice(item.previousPrice)} → ${formatPrice(item.price)} → ${absoluteUrl(`/fahrzeug/${item.id}`)}`,
+        `- ${item.title}: ${formatPrice(item.previousPrice)} → ${formatPrice(item.price)} → ${absoluteUrl(`/fahrzeug/${item.vehicleId}`)}`,
     ),
     "",
     `Merkliste öffnen: ${merkliste}`,
@@ -138,7 +138,7 @@ export function renderFavoritePriceMail(input: {
           items.map((item) => ({
             title: item.title,
             detail: `${formatPrice(item.previousPrice)} → ${formatPrice(item.price)}`,
-            href: absoluteUrl(`/fahrzeug/${item.id}`),
+            href: absoluteUrl(`/fahrzeug/${item.vehicleId}`),
           })),
         ),
       ],
