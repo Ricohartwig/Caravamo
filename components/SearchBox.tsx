@@ -47,9 +47,9 @@ export function SearchBox({ count }: { count: number | null }) {
           <li key={entry.label}>
             <Link
               href={entry.href}
-              className="flex h-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-mist px-2 py-3 text-center text-xs font-semibold text-ink transition hover:border-pine hover:bg-sand"
+              className="group flex h-full min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-card px-2 py-3 text-center text-[0.7rem] font-semibold leading-tight text-pine transition hover:border-pine hover:bg-sand focus-visible:border-pine focus-visible:bg-sand focus-visible:outline-none sm:text-xs"
             >
-              <BodyGlyph kind={entry.glyph} />
+              <BodyGlyph kind={entry.glyph} className="h-8 w-14 text-pine transition group-hover:scale-[1.03]" />
               {entry.label}
             </Link>
           </li>

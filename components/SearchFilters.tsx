@@ -484,9 +484,9 @@ function BodyTiles({ body }: { body: string }) {
               return (
                 <label
                   key={entry}
-                  className="flex items-center gap-2 rounded-xl border border-line px-2 py-2 text-xs has-[:checked]:border-pine has-[:checked]:bg-sand"
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-card px-2 py-2.5 text-xs font-medium text-pine transition has-[:checked]:border-pine has-[:checked]:bg-sand"
                 >
-                  {glyph ? <BodyGlyph kind={glyph} /> : null}
+                  {glyph ? <BodyGlyph kind={glyph} className="h-7 w-12 shrink-0 text-pine" /> : null}
                   <input type="radio" name="body" value={entry} defaultChecked={body === entry} className="size-4 accent-pine" />
                   {entry.replace(/ \(.*\)$/, "")}
                 </label>
