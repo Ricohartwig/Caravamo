@@ -52,7 +52,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="page-shell flex flex-col gap-2 py-5 text-xs text-foam/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Caravamo by CarWo Marketplace</p>
+          <p>© 2026 Caravamo by CarWo Marketplace</p>
           <p>Made for unterwegs</p>
         </div>
       </div>
