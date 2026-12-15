@@ -21,11 +21,14 @@ export function ListingFeatureTabs({ tabs }: { tabs: FeatureTab[] }) {
   const current = available.find((tab) => tab.id === active) ?? available[0];
 
   return (
-    <section aria-label="Ausstattung" className="min-w-0">
+    <section aria-labelledby={`${groupId}-heading`} className="min-w-0">
+      <h2 id={`${groupId}-heading`} className="font-display text-lg font-semibold tracking-tight">
+        Ausstattung
+      </h2>
       <div
         role="tablist"
         aria-label="Ausstattungsbereiche"
-        className="flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-3 flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {available.map((tab) => {
           const selected = tab.id === current.id;

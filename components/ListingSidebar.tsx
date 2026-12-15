@@ -83,10 +83,13 @@ export function ListingSidebar({
         </div>
 
         {address ? (
-          <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-ink">
-            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pine" />
-            <span>{address}</span>
-          </p>
+          <div className="mt-3">
+            <p className="text-[0.7rem] font-medium tracking-wide text-muted uppercase">Standort</p>
+            <p className="mt-1 flex items-start gap-2 text-sm leading-6 text-ink">
+              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pine" />
+              <span>{address}</span>
+            </p>
+          </div>
         ) : null}
 
         {phone ? (

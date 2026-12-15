@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, MapPin } from "lucide-react";
 import { SavedCount } from "@/components/account/SavedCount";
 import { VehicleActions } from "@/components/account/VehicleActions";
 import { DealerOnListing } from "@/components/DealerOnListing";
@@ -43,6 +43,7 @@ export function PublishedExpose({
   const badges = listingBadges(listing, dealer);
   const subtitle = specSubtitle(listing);
   const featureTabs = buildFeatureTabs(listing.values);
+  const standort = listingStandort(listing, dealer);
   const path = `/fahrzeug/${listing.id}`;
 
   return (
@@ -133,7 +134,7 @@ export function PublishedExpose({
             )}
           </div>
 
-          <div className="order-2 lg:order-none lg:col-start-2 lg:row-span-4">
+          <div className="order-2 lg:order-none lg:col-start-2 lg:row-span-5">
             <ListingSidebar listing={listing} dealer={dealer} viewerId={viewerId} marks={marks} />
           </div>
 
@@ -156,6 +157,16 @@ export function PublishedExpose({
           <div className="order-5 min-w-0">
             <ListingFacts values={listing.values} />
           </div>
+
+          {standort ? (
+            <section className="order-6 min-w-0 border-t border-line pt-6">
+              <h2 className="font-display text-lg font-semibold tracking-tight sm:text-xl">Standort</h2>
+              <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-ink sm:text-[0.95rem]">
+                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pine" strokeWidth={1.75} />
+                <span>{standort}</span>
+              </p>
+            </section>
+          ) : null}
         </div>
       </div>
 
@@ -235,15 +246,14 @@ function listingBadges(
 
   if (condition === "Neu" || condition === "Vorführfahrzeug") {
     badges.push({ label: condition.toUpperCase(), tone: "copper" });
+  } else if (condition === "Gebraucht" || condition === "Beschädigt") {
+    badges.push({ label: condition, tone: "pine" });
   }
   if (listing.priceTax === "Brutto") {
     badges.push({ label: "MwSt. ausweisbar", tone: "pine" });
   }
   if (listing.values.service_record === true) {
     badges.push({ label: "Scheckheftgepflegt", tone: "pine" });
-  }
-  if (condition === "Gebraucht") {
-    badges.push({ label: condition, tone: "pine" });
   }
   if (dealer?.verified) {
     badges.push({ label: "Händler verifiziert", tone: "pine" });
@@ -270,4 +280,25 @@ function specSubtitle(listing: PublishedListing): string | null {
 
   const unique = [...new Set(parts)];
   return unique.length > 0 ? unique.join(" · ") : null;
+}
+
+function listingStandort(listing: PublishedListing, dealer: PublicDealer | null): string | null {
+  if (dealer) {
+    const address = [dealer.street, [dealer.postalCode, dealer.city].filter(Boolean).join(" ")]
+      .filter((line): line is string => Boolean(line && line.trim()))
+      .join(", ");
+    if (address) {
+      return address;
+    }
+  }
+
+  if (listing.sellerPlace?.trim()) {
+    return listing.sellerPlace.trim();
+  }
+
+  if (listing.sellerCity?.trim()) {
+    return listing.sellerCity.trim();
+  }
+
+  return null;
 }

@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   CalendarDays,
   Fuel,
   Gauge,
@@ -23,7 +24,10 @@ export function ListingTechGrid({ values }: { values: Record<string, unknown> })
   }
 
   return (
-    <section aria-label="Technische Daten">
+    <section aria-labelledby="listing-tech-heading">
+      <h2 id="listing-tech-heading" className="sr-only">
+        Technische Daten
+      </h2>
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
         {cells.map((cell) => (
           <li key={cell.label} className="flex items-start gap-3 bg-card px-3.5 py-3.5 sm:px-4 sm:py-4">
@@ -40,6 +44,7 @@ export function ListingTechGrid({ values }: { values: Record<string, unknown> })
 }
 
 function buildCells(values: Record<string, unknown>): TechCell[] {
+  const condition = readText(values.condition);
   const registration = formatMonthYear(values.first_registration) ?? (typeof values.year === "number" ? String(values.year) : null);
   const mileage = typeof values.mileage === "number" ? formatMileage(values.mileage) : null;
   const power = typeof values.power_ps === "number" ? `${new Intl.NumberFormat("de-DE").format(values.power_ps)} PS` : null;
@@ -53,6 +58,7 @@ function buildCells(values: Record<string, unknown>): TechCell[] {
   const inspection = formatInspection(values.next_inspection, values.next_gas_inspection);
 
   const candidates: Array<TechCell | null> = [
+    condition ? { label: "Zustand", value: condition, Icon: BadgeCheck } : null,
     registration ? { label: "Erstzulassung", value: registration, Icon: CalendarDays } : null,
     mileage ? { label: "Kilometerstand", value: mileage, Icon: Gauge } : null,
     power ? { label: "Leistung", value: power, Icon: Settings2 } : null,
