@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Compass, Star } from "lucide-react";
+import { LifestyleWizardLauncher } from "@/components/LifestyleWizard";
 import { bodyTypes } from "@/lib/listing-options";
 import { weightLimitKg } from "@/lib/filters";
 import { listManufacturers } from "@/lib/manufacturers";
@@ -209,6 +210,13 @@ export function SearchBox({ count }: { count: number | null }) {
               {entry.label}
             </Link>
           ))}
+          <LifestyleWizardLauncher
+            source="home_searchbox"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-pine hover:underline"
+          >
+            <Compass aria-hidden="true" className="size-3.5" />
+            Hilfe bei der Suche
+          </LifestyleWizardLauncher>
           <Link href="/suche?erweitert=1" className="ml-auto text-xs font-semibold text-copper-dark hover:underline">
             Alle Filter öffnen
           </Link>

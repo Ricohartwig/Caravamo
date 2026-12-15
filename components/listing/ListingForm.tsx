@@ -7,9 +7,15 @@ import { createListing, updateListing } from "@/actions/listings";
 import { bodyOptions, isFieldVisible, listingSections, type ListingField } from "@/lib/listing-sections";
 import { listingDefaults, listingFormSchema, type ListingFormInput, type ListingOutput } from "@/lib/listing-schema";
 import { ImageUpload, type UploadedImage } from "@/components/listing/ImageUpload";
+import {
+  LifestyleSuitabilityHints,
+  lifestyleSectionHint,
+} from "@/components/listing/LifestyleSuitabilityHints";
 
 const fieldClassName =
   "mt-1.5 w-full rounded-xl border border-line bg-foam px-3 py-3 text-base text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine";
+
+const lifestyleSections = new Set(["wohnen", "masse", "autarkie", "wasser"]);
 
 type ListingFormProps = {
   listingId?: string;
@@ -31,6 +37,7 @@ export function ListingForm({
     register,
     handleSubmit,
     setValue,
+    getValues,
     control,
     formState: { errors, isSubmitting },
   } = useForm<ListingFormInput, unknown, ListingOutput>({
@@ -66,28 +73,49 @@ export function ListingForm({
       }}
     >
       <p className="text-sm leading-6 text-muted">
-        Wähle zuerst die Fahrzeugart. Motor und Abgasnorm erscheinen nur beim Wohnmobil, der Mover bei Wohnwagen und Zeltanhängern.
+        Wähle zuerst die Fahrzeugart. Motor und Abgasnorm erscheinen nur beim Wohnmobil, der Mover bei Wohnwagen und
+        Zeltanhängern. Lifestyle-relevante Angaben (Schlafplätze, Gewicht, Solar, Heizung) helfen Käufern im
+        Such-Wizard.
       </p>
-      {sections.map((section) => (
-        <fieldset key={section.id} className="rounded-2xl border border-line bg-card p-4 sm:p-5">
-          <legend className="px-1 text-base font-semibold">{section.title}</legend>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {section.fields.map((field) => (
-              <Field
-                key={field.name}
-                field={field}
-                category={category}
-                register={register}
-                error={messageFor(errors, field.name)}
-                onCategoryChange={() => setValue("body_type", "")}
-              />
-            ))}
-          </div>
-          {section.id === "masse" && payload !== null ? (
-            <p className="mt-4 text-sm font-medium text-pine">Zuladung: {payload} kg</p>
-          ) : null}
-        </fieldset>
-      ))}
+      <LifestyleSuitabilityHints setValue={setValue} getValues={getValues} />
+      {sections.map((section) => {
+        const lifestyleHint = lifestyleSectionHint(section.id);
+        const highlight = lifestyleSections.has(section.id);
+        return (
+          <fieldset
+            key={section.id}
+            className={`rounded-2xl border bg-card p-4 sm:p-5 ${
+              highlight ? "border-pine/30 ring-1 ring-pine/10" : "border-line"
+            }`}
+          >
+            <legend className="flex flex-wrap items-center gap-2 px-1 text-base font-semibold">
+              <span>{section.title}</span>
+              {highlight ? (
+                <span className="rounded-full bg-sand px-2 py-0.5 text-[0.65rem] font-semibold tracking-[0.06em] text-pine uppercase">
+                  Wizard-relevant
+                </span>
+              ) : null}
+            </legend>
+            {lifestyleHint ? <p className="mt-2 text-sm text-muted">{lifestyleHint}</p> : null}
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {section.fields.map((field) => (
+                <Field
+                  key={field.name}
+                  field={field}
+                  category={category}
+                  register={register}
+                  error={messageFor(errors, field.name)}
+                  onCategoryChange={() => setValue("body_type", "")}
+                  emphasize={highlight}
+                />
+              ))}
+            </div>
+            {section.id === "masse" && payload !== null ? (
+              <p className="mt-4 text-sm font-medium text-pine">Zuladung: {payload} kg</p>
+            ) : null}
+          </fieldset>
+        );
+      })}
       <ImageUpload images={images} onChange={setImages} onPendingChange={setUploading} />
       {formError ? (
         <p role="alert" className="text-sm text-copper-dark">
@@ -111,12 +139,14 @@ function Field({
   register,
   error,
   onCategoryChange,
+  emphasize = false,
 }: {
   field: ListingField;
   category: string;
   register: UseFormRegister<ListingFormInput>;
   error: string | null;
   onCategoryChange: () => void;
+  emphasize?: boolean;
 }) {
   if (!isFieldVisible(field, category)) {
     return null;
@@ -124,12 +154,25 @@ function Field({
 
   const errorId = error ? `${field.name}-error` : undefined;
   const label = field.unit ? `${field.label} (${field.unit})` : field.label;
+  const priorityFields = new Set([
+    "sleeping_places",
+    "gross_weight_kg",
+    "has_solar",
+    "has_inverter",
+    "heating",
+    "waste_tank_heated",
+    "bed_types",
+  ]);
+  const priority = emphasize && priorityFields.has(field.name);
 
   if (field.kind === "checks") {
     return (
       <div className="sm:col-span-2">
         <fieldset>
-          <legend className="text-sm font-medium">{label}</legend>
+          <legend className={`text-sm font-medium ${priority ? "text-pine" : ""}`}>
+            {label}
+            {priority ? <span className="ml-2 text-xs font-semibold text-copper-dark">empfohlen</span> : null}
+          </legend>
           {field.options ? (
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {field.options.map((option) => (
@@ -156,7 +199,10 @@ function Field({
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
       {field.kind === "checkbox" ? (
-        <label className="flex items-start gap-3 text-sm font-medium" htmlFor={field.name}>
+        <label
+          className={`flex items-start gap-3 text-sm font-medium ${priority ? "text-pine" : ""}`}
+          htmlFor={field.name}
+        >
           <input
             id={field.name}
             type="checkbox"
@@ -165,11 +211,15 @@ function Field({
             aria-describedby={errorId}
             {...registration}
           />
-          {label}
+          <span>
+            {label}
+            {priority ? <span className="ml-2 text-xs font-semibold text-copper-dark">empfohlen</span> : null}
+          </span>
         </label>
       ) : (
-        <label className="block text-sm font-medium" htmlFor={field.name}>
+        <label className={`block text-sm font-medium ${priority ? "text-pine" : ""}`} htmlFor={field.name}>
           {label}
+          {priority ? <span className="ml-2 text-xs font-semibold text-copper-dark">empfohlen</span> : null}
           {field.kind === "textarea" ? (
             <textarea
               id={field.name}
