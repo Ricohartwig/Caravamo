@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Store } from "lucide-react";
+import { ArrowRight, CheckCircle2, Compass, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { BrandGrid } from "@/components/BrandGrid";
+import { LifestyleWizard, LifestyleWizardLauncher } from "@/components/LifestyleWizard";
 import { SearchBox } from "@/components/SearchBox";
 import { VehicleCard } from "@/components/VehicleCard";
 import { loadCardMarks, marksFor } from "@/lib/account";
+import { lifestyleSearchHref, namedLifestylePresets } from "@/lib/lifestyle-presets";
 import { countPublicOffers, listNewestOffers } from "@/lib/published-listings";
 
 const categories = [
@@ -95,11 +97,58 @@ export default function HomePage() {
             <Suspense fallback={<SearchBox count={null} />}>
               <HomeSearch />
             </Suspense>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <LifestyleWizardLauncher
+                source="home_hero"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-foam backdrop-blur-sm transition hover:bg-white/20"
+              >
+                <Compass aria-hidden="true" className="size-4 text-copper" />
+                Hilfe bei der Suche
+              </LifestyleWizardLauncher>
+              <p className="text-sm text-foam/75">
+                Paar, Familie, 3,5&nbsp;t, Winter oder Autark – in wenigen Schritten zum Preset.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="page-shell py-14 sm:py-16">
+      <section id="suchhilfe" className="page-shell scroll-mt-24 py-14 sm:py-16">
+        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+          <div>
+            <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-copper-dark uppercase">Suchhilfe</p>
+            <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">
+              Nicht die Filterwüste – dein Bedarf.
+            </h2>
+            <p className="mt-3 max-w-xl text-muted">
+              Sag uns, wer reist und wie du unterwegs bist. Wir bauen daraus Suchfilter – du kannst danach weiter
+              verfeinern.
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {namedLifestylePresets.map((preset) => (
+                <li key={preset.id}>
+                  <Link
+                    href={lifestyleSearchHref(
+                      {
+                        ...preset.answers,
+                        usages: [...preset.answers.usages],
+                        extras: [...preset.answers.extras],
+                      },
+                      true,
+                    )}
+                    className="chip transition hover:border-pine/40"
+                  >
+                    {preset.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <LifestyleWizard source="home_section" variant="panel" />
+        </div>
+      </section>
+
+      <section className="page-shell pb-14 sm:pb-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl font-semibold tracking-tight">Fahrzeuge nach Marke finden</h2>

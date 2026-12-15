@@ -13,6 +13,7 @@ const primaryLinks = [
   { href: "/suche", label: "Kaufen", active: true },
   { href: "/suche?type=Wohnmobil", label: "Wohnmobile" },
   { href: "/suche?type=Wohnwagen", label: "Wohnwagen" },
+  { href: "/#suchhilfe", label: "Suchhilfe" },
   { href: "/marken", label: "Marken" },
   { href: "/haendler", label: "Händler" },
   { href: "/inserieren", label: "Verkaufen" },

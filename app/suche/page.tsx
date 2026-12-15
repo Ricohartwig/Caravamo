@@ -1,8 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, LayoutGrid, List, X } from "lucide-react";
+import { CheckCircle2, Compass, LayoutGrid, List, X } from "lucide-react";
 import { saveSearch } from "@/actions/account";
+import { LifestyleWizardLauncher } from "@/components/LifestyleWizard";
 import { SearchShell } from "@/components/SearchFilters";
 import { VehicleCard } from "@/components/VehicleCard";
 import { loadCardMarks, marksFor } from "@/lib/account";
@@ -33,6 +34,10 @@ export default function SuchePage({ searchParams }: PageProps<"/suche">) {
             Verfeinere links nach Fahrzeugart, Marke, Preis und Ausstattung – rechts erscheinen passende Angebote.
           </p>
         </div>
+        <LifestyleWizardLauncher source="search_header" className="btn-secondary gap-2">
+          <Compass aria-hidden="true" className="size-4 text-copper" />
+          Hilfe bei der Suche
+        </LifestyleWizardLauncher>
       </div>
       <Suspense fallback={<SearchFallback />}>
         <SearchResults searchParams={searchParams} />
@@ -102,7 +107,18 @@ async function SearchResults({
                 </Link>
               </li>
             </ul>
-          ) : null}
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.1rem] border border-dashed border-pine/25 bg-sand/60 px-4 py-3">
+              <div>
+                <p className="text-sm font-semibold text-ink">Noch keine Filter gesetzt</p>
+                <p className="mt-0.5 text-sm text-muted">Starte mit dem Lifestyle-Wizard statt der Filterwüste.</p>
+              </div>
+              <LifestyleWizardLauncher source="search_empty_filters" className="btn-primary gap-2">
+                <Compass aria-hidden="true" className="size-4" />
+                Suchhilfe starten
+              </LifestyleWizardLauncher>
+            </div>
+          )}
 
           <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
             <li className="inline-flex items-center gap-1.5">
@@ -130,9 +146,15 @@ async function SearchResults({
             <p className="mt-2 text-sm text-muted">
               Zu diesen Filtern liegt kein Inserat vor. Setzen Sie die Filter zurück oder wählen Sie eine andere Kombination.
             </p>
-            <Link href="/suche" className="btn-primary mt-5">
-              Alle Angebote zeigen
-            </Link>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/suche" className="btn-primary">
+                Alle Angebote zeigen
+              </Link>
+              <LifestyleWizardLauncher source="search_no_results" className="btn-secondary gap-2">
+                <Compass aria-hidden="true" className="size-4 text-copper" />
+                Neue Suche mit Wizard
+              </LifestyleWizardLauncher>
+            </div>
           </div>
         ) : results.offers.length === 0 ? (
           <div className="mt-5 rounded-[1.35rem] border border-dashed border-line bg-card px-6 py-12 text-center">

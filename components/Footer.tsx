@@ -9,6 +9,7 @@ const legalLinks = [
 
 const exploreLinks = [
   { href: "/suche", label: "Alle Angebote" },
+  { href: "/#suchhilfe", label: "Suchhilfe" },
   { href: "/suche?type=Wohnmobil", label: "Wohnmobile" },
   { href: "/suche?type=Wohnwagen", label: "Wohnwagen" },
   { href: "/marken", label: "Marken" },
