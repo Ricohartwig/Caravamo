@@ -87,6 +87,42 @@ export async function searchOfferPage(
     return { offers: [], total: 0 };
   }
 
+  return executeOfferSearch(ready, filters, page, sort, limit);
+}
+
+/** Suche ohne Cookie-Session, z. B. für Cron-/Alarm-Jobs mit Service Role. */
+export async function searchOfferPageWithClient(
+  supabase: SearchClient,
+  filters: VehicleFilters,
+  page: number,
+  sort: OfferSort,
+  limit = searchPageSize,
+): Promise<{ offers: OfferCard[]; total: number }> {
+  if (!isSupabaseConfigured()) {
+    return { offers: [], total: 0 };
+  }
+
+  const sellers = await matchingSellerIds(supabase, filters);
+  if (sellers?.length === 0) {
+    return { offers: [], total: 0 };
+  }
+
+  return executeOfferSearch(
+    { supabase, now: new Date().toISOString(), sellers },
+    filters,
+    page,
+    sort,
+    limit,
+  );
+}
+
+async function executeOfferSearch(
+  ready: { supabase: SearchClient; now: string; sellers: string[] | null },
+  filters: VehicleFilters,
+  page: number,
+  sort: OfferSort,
+  limit: number,
+): Promise<{ offers: OfferCard[]; total: number }> {
   const from = Math.max(0, page - 1) * limit;
   let query = ready.supabase
     .from("vehicles")
@@ -146,8 +182,12 @@ export async function listSimilarOffers(id: string, body: string | null, price: 
     .slice(0, 12);
 }
 
+export type SearchClient = {
+  from: Awaited<ReturnType<typeof createClient>>["from"];
+};
+
 async function prepareSearch(filters: VehicleFilters): Promise<{
-  supabase: Awaited<ReturnType<typeof createClient>>;
+  supabase: SearchClient;
   now: string;
   sellers: string[] | null;
 } | null> {
@@ -297,10 +337,7 @@ function applyCamperFilters<T extends CamperQuery<T>>(query: T, filters: Vehicle
   return query;
 }
 
-async function matchingSellerIds(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  filters: VehicleFilters,
-): Promise<string[] | null> {
+async function matchingSellerIds(supabase: SearchClient, filters: VehicleFilters): Promise<string[] | null> {
   if (!filters.city && !filters.seller) {
     return null;
   }

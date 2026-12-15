@@ -800,6 +800,7 @@ create table if not exists public.favorites (
   vehicle_id uuid not null references public.vehicles (id) on delete cascade,
   note text,
   price_at_save numeric,
+  last_alerted_price numeric,
   created_at timestamptz not null default now(),
   primary key (user_id, vehicle_id),
   constraint favorites_note_length check (note is null or char_length(note) <= 280)
@@ -811,8 +812,14 @@ create table if not exists public.saved_searches (
   name text not null,
   filters jsonb not null,
   last_count integer not null default 0,
+  alert_enabled boolean not null default false,
+  alert_new_offers boolean not null default true,
+  alert_price_drops boolean not null default true,
+  last_notified_at timestamptz,
+  match_snapshot jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
-  constraint saved_searches_name_length check (char_length(name) between 1 and 80)
+  constraint saved_searches_name_length check (char_length(name) between 1 and 80),
+  constraint saved_searches_match_snapshot_is_array check (jsonb_typeof(match_snapshot) = 'array')
 );
 
 create table if not exists public.inquiries (
@@ -858,6 +865,10 @@ create index if not exists favorites_user_created_idx
 
 create index if not exists saved_searches_user_created_idx
   on public.saved_searches (user_id, created_at desc);
+
+create index if not exists saved_searches_alert_enabled_idx
+  on public.saved_searches (alert_enabled, last_notified_at)
+  where alert_enabled;
 
 create index if not exists inquiries_recipient_created_idx
   on public.inquiries (recipient_id, created_at desc);
@@ -1077,7 +1088,7 @@ begin
      or new.vehicle_id is distinct from old.vehicle_id
      or new.price_at_save is distinct from old.price_at_save
      or new.created_at is distinct from old.created_at then
-    raise exception 'Nur die Notiz eines Merklisteneintrags kann geändert werden';
+    raise exception 'Nur Notiz und Alarmpreis eines Merklisteneintrags können geändert werden';
   end if;
 
   return new;
