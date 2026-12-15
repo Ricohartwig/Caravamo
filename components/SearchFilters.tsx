@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SlidersHorizontal, X } from "lucide-react";
+import { BedGlyph, type BedGlyphKind } from "@/components/BedGlyph";
 import { BodyGlyph, type BodyGlyphKind } from "@/components/BodyGlyph";
 import {
-  bedTypes,
+  bedFilterOptions,
   bodyTypes,
   conditions,
   fuels,
@@ -356,17 +357,7 @@ export function SearchShell({
                   />
                 ))}
               </div>
-              <label htmlFor="filter-bed" className="block text-sm font-medium">
-                Bettentyp
-                <select id="filter-bed" name="bed" defaultValue={filters.bed} className={fieldClassName}>
-                  <option value="">Alle Betten</option>
-                  {bedTypes.map((bed) => (
-                    <option key={bed} value={bed}>
-                      {bed}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <BedTiles bed={filters.bed} />
             </section>
 
             <section className="search-advanced space-y-3 border-t border-line pt-4">
@@ -683,6 +674,48 @@ const bodyGlyphs: Partial<Record<string, BodyGlyphKind>> = {
   Alkoven: "alkoven",
   "Kastenwagen (Campervan)": "kasten",
 };
+
+const bedGlyphs: Record<(typeof bedFilterOptions)[number], BedGlyphKind> = {
+  Doppelbett: "doppel",
+  "Französisches Bett": "franzoesisch",
+  "Kingsize-Bett": "kingsize",
+  Einzelbetten: "einzel",
+  Etagenbett: "etagen",
+  "Etagenbett (3er)": "etagen3",
+  Hubbett: "hub",
+  "Ohne Hubbett": "ohne-hub",
+  Alkovenbett: "alkoven",
+  Schlafdach: "schlafdach",
+};
+
+function BedTiles({ bed }: { bed: string }) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium">Bettentyp / Grundriss</legend>
+      <div className="mt-2">
+        <PillRadio name="bed" value="" label="Alle Betten" defaultChecked={bed === ""} />
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {bedFilterOptions.map((option) => (
+          <label
+            key={option}
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-line bg-card px-2 py-3 text-center text-xs font-medium text-pine transition has-[:checked]:border-pine has-[:checked]:bg-sand"
+          >
+            <BedGlyph kind={bedGlyphs[option]} className="h-10 w-[3.35rem] text-pine" />
+            <input
+              type="radio"
+              name="bed"
+              value={option}
+              defaultChecked={bed === option}
+              className="sr-only"
+            />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 function BodyTiles({ body }: { body: string }) {
   return (

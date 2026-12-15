@@ -1,7 +1,11 @@
 import { cache } from "react";
 import { connection } from "next/server";
 import { blankFilters, camperFilterActive, standHeating, type VehicleFilters } from "@/lib/filters";
-import { toilets } from "@/lib/listing-options";
+import {
+  bedFilterMatches,
+  type BedFilterOption,
+  toilets,
+} from "@/lib/listing-options";
 import { isPublicListing } from "@/lib/listing-payment";
 import { isVehicleId } from "@/lib/owned-listings";
 import { type OfferSort, searchPageSize, similarPriceBand } from "@/lib/search-query";
@@ -255,7 +259,7 @@ function applyCamperFilters<T extends CamperQuery<T>>(query: T, filters: Vehicle
     query = query.eq("vehicle_camper_details.transmission", filters.transmission);
   }
   if (filters.bed) {
-    query = query.contains("vehicle_camper_details.bed_types", [filters.bed]);
+    query = applyBedFilter(query, filters.bed);
   }
   if (filters.climate) {
     query = query.contains("vehicle_camper_details.climate", [filters.climate]);
@@ -350,7 +354,27 @@ type CamperQuery<T> = {
   gte: (column: string, value: number) => T;
   contains: (column: string, value: readonly string[]) => T;
   in: (column: string, value: readonly string[]) => T;
+  not: (column: string, operator: string, value: string) => T;
+  or: (filters: string, options?: { foreignTable?: string }) => T;
 };
+
+function applyBedFilter<T extends CamperQuery<T>>(query: T, bed: string): T {
+  const matches = bedFilterMatches[bed as BedFilterOption];
+  if (!matches) {
+    return query.contains("vehicle_camper_details.bed_types", [bed]);
+  }
+
+  if (bed === "Ohne Hubbett") {
+    return query.not("vehicle_camper_details.bed_types", "cs", `{"${matches[0]}"}`);
+  }
+
+  if (matches.length === 1) {
+    return query.contains("vehicle_camper_details.bed_types", [...matches]);
+  }
+
+  const filter = matches.map((value) => `bed_types.cs.{"${value}"}`).join(",");
+  return query.or(filter, { foreignTable: "vehicle_camper_details" });
+}
 
 function escapeLike(value: string): string {
   return value.replace(/[%_\\]/g, (char) => `\\${char}`);

@@ -68,16 +68,62 @@ export const transmissions = ["Schaltgetriebe", "Automatik"] as const;
 export const emissionStandards = ["Euro 6d", "Euro 6d-TEMP", "Euro 6", "Euro 5", "Euro 4"] as const;
 export const emissionStickers = ["Grün", "Gelb", "Rot"] as const;
 export const drivetrains = ["Frontantrieb", "Heckantrieb", "Allrad (4x4)"] as const;
+/** Primary bed options shown in the listing form. */
 export const bedTypes = [
+  "Doppelbett",
+  "Französisches Bett",
+  "Kingsize-Bett",
   "Einzelbetten",
+  "Etagenbett",
+  "Etagenbett (3er)",
+  "Hubbett",
+  "Alkovenbett",
+  "Schlafdach",
+  "Umbaubett",
+] as const;
+
+/** Older labels that may still exist on stored listings. */
+export const bedTypesLegacy = [
   "Queensbett",
   "Querbett",
-  "Hubbett",
   "Alkoven",
   "Stockbetten",
   "Aufstelldach",
-  "Umbaubett",
 ] as const;
+
+/** All accepted stored values (form + legacy). */
+export const allBedTypes = [...bedTypes, ...bedTypesLegacy] as const;
+
+/** Search UI tiles (single-select `bed` param). Includes negation option. */
+export const bedFilterOptions = [
+  "Doppelbett",
+  "Französisches Bett",
+  "Kingsize-Bett",
+  "Einzelbetten",
+  "Etagenbett",
+  "Etagenbett (3er)",
+  "Hubbett",
+  "Ohne Hubbett",
+  "Alkovenbett",
+  "Schlafdach",
+] as const;
+
+export type BedFilterOption = (typeof bedFilterOptions)[number];
+
+/** Maps filter labels to stored `bed_types` values (incl. legacy synonyms). */
+export const bedFilterMatches: Record<BedFilterOption, readonly string[]> = {
+  Doppelbett: ["Doppelbett"],
+  "Französisches Bett": ["Französisches Bett"],
+  "Kingsize-Bett": ["Kingsize-Bett", "Queensbett"],
+  Einzelbetten: ["Einzelbetten"],
+  Etagenbett: ["Etagenbett", "Stockbetten"],
+  "Etagenbett (3er)": ["Etagenbett (3er)"],
+  Hubbett: ["Hubbett"],
+  "Ohne Hubbett": ["Hubbett"],
+  Alkovenbett: ["Alkovenbett", "Alkoven"],
+  Schlafdach: ["Schlafdach", "Aufstelldach"],
+};
+
 export const seatingGroups = [
   "Face-to-Face",
   "Halbdinette",
