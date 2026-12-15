@@ -1,4 +1,9 @@
 import { listingFormValues } from "@/lib/listing-form-values";
+import {
+  evaluateListingQuality,
+  type ListingQualityLocation,
+  type QualityLevel,
+} from "@/lib/listing-quality";
 import { paidTimeLeft } from "@/lib/listing-state";
 import type { ListingFormInput } from "@/lib/listing-schema";
 import { storagePathFromPublicUrl } from "@/lib/vehicle-images";
@@ -18,6 +23,8 @@ export type OwnedVehicle = {
   inquiryCount: number;
   saveCount: number;
   billingSource: "einzeln" | "paket";
+  qualityScore: number;
+  qualityLevel: QualityLevel;
 };
 
 export type OwnedDraft = {
@@ -51,7 +58,10 @@ export function listingsExpiringWithin(vehicles: OwnedVehicle[], days = 7): Owne
   });
 }
 
-export async function listOwnedVehicles(userId: string): Promise<OwnedVehicle[]> {
+export async function listOwnedVehicles(
+  userId: string,
+  location?: ListingQualityLocation | null,
+): Promise<OwnedVehicle[]> {
   if (!isSupabaseConfigured()) {
     return [];
   }
@@ -59,7 +69,9 @@ export async function listOwnedVehicles(userId: string): Promise<OwnedVehicle[]>
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("vehicles")
-    .select("id, brand, model, type, price, status, published_until, created_at, view_count, billing_source, vehicle_images(url, is_main)")
+    .select(
+      "id, brand, model, type, price, status, published_until, created_at, view_count, billing_source, year, description, condition, mileage, price_tax, next_inspection, next_gas_inspection, first_registration, vehicle_images(url, is_main, position), vehicle_camper_details(*)",
+    )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -85,6 +97,12 @@ export async function listOwnedVehicles(userId: string): Promise<OwnedVehicle[]>
     const brand = readString(row.brand) ?? "Fahrzeug";
     const model = readString(row.model) ?? "";
     const images = imageEntries(row.vehicle_images);
+    const values = listingFormValues(row, firstRecord(row.vehicle_camper_details));
+    const quality = evaluateListingQuality({
+      values,
+      imageCount: images.length,
+      location,
+    });
 
     return [
       {
@@ -100,6 +118,8 @@ export async function listOwnedVehicles(userId: string): Promise<OwnedVehicle[]>
         inquiryCount: signals.get(row.id)?.inquiries ?? 0,
         saveCount: signals.get(row.id)?.saves ?? 0,
         billingSource: readString(row.billing_source) === "paket" ? "paket" : "einzeln",
+        qualityScore: quality.score,
+        qualityLevel: quality.level,
       },
     ];
   });
