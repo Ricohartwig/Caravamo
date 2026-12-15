@@ -192,41 +192,123 @@ function setFlag(params: URLSearchParams, key: string, value: boolean): void {
 }
 
 export function filterLabels(filters: VehicleFilters): string[] {
-  return [
-    filters.brand ? `Marke ${filters.brand}` : "",
-    filters.model ? `Modell ${filters.model}` : "",
-    filters.type ? `Typ ${filters.type}` : "",
-    filters.body ? `Aufbau ${filters.body}` : "",
-    filters.priceMin !== null ? `ab ${filters.priceMin.toLocaleString("de-DE")} €` : "",
-    filters.priceMax !== null ? `bis ${filters.priceMax.toLocaleString("de-DE")} €` : "",
-    filters.yearMin !== null ? `Erstzulassung ab ${filters.yearMin}` : "",
-    filters.yearMax !== null ? `Erstzulassung bis ${filters.yearMax}` : "",
-    filters.mileageMin !== null ? `ab ${filters.mileageMin.toLocaleString("de-DE")} km` : "",
-    filters.mileageMax !== null ? `bis ${filters.mileageMax.toLocaleString("de-DE")} km` : "",
-    filters.condition ? filters.condition : "",
-    filters.city ? `Ort ${filters.city}` : "",
-    filters.seller === "haendler" ? "Händler" : filters.seller === "privat" ? "Privat" : "",
-    filters.weightMax !== null ? `Gewicht bis ${filters.weightMax.toLocaleString("de-DE")} kg` : "",
-    filters.lengthMin !== null ? `Länge ab ${filters.lengthMin.toLocaleString("de-DE")} cm` : "",
-    filters.lengthMax !== null ? `Länge bis ${filters.lengthMax.toLocaleString("de-DE")} cm` : "",
-    filters.powerMin !== null ? `ab ${filters.powerMin.toLocaleString("de-DE")} PS` : "",
-    filters.solar ? "Solaranlage" : "",
-    filters.inverter ? "Wechselrichter" : "",
-    filters.awning ? "Markise" : "",
-    filters.air ? "Luftfederung" : "",
-    filters.fuel ? `Kraftstoff ${filters.fuel}` : "",
-    filters.transmission ? `Getriebe ${filters.transmission}` : "",
-    filters.bed ? `Bett ${filters.bed}` : "",
-    filters.climate ? filters.climate : "",
-    filters.sleepMin !== null ? `ab ${filters.sleepMin} Schlafplätzen` : "",
-    filters.heater ? "Standheizung" : "",
-    filters.shower ? "separate Dusche" : "",
-    filters.toilet ? "WC" : "",
-    filters.seating ? "Rundsitzgruppe" : "",
-    filters.sat ? "SAT-TV" : "",
-    filters.bike ? "Fahrradträger" : "",
-    filters.hitch ? "Anhängerkupplung" : "",
-  ].filter((entry) => entry.length > 0);
+  return filterChips(filters).map((chip) => chip.label);
+}
+
+export type FilterChip = {
+  id: string;
+  label: string;
+  href: string;
+};
+
+type ChipRule = {
+  id: string;
+  label: (filters: VehicleFilters) => string | null;
+  clear: (filters: VehicleFilters) => VehicleFilters;
+};
+
+const chipRules: ChipRule[] = [
+  { id: "brand", label: (f) => (f.brand ? `Marke ${f.brand}` : null), clear: (f) => ({ ...f, brand: "" }) },
+  { id: "model", label: (f) => (f.model ? `Modell ${f.model}` : null), clear: (f) => ({ ...f, model: "" }) },
+  { id: "type", label: (f) => (f.type ? f.type : null), clear: (f) => ({ ...f, type: "" }) },
+  { id: "body", label: (f) => (f.body ? f.body.replace(/ \(.*\)$/, "") : null), clear: (f) => ({ ...f, body: "" }) },
+  {
+    id: "price_min",
+    label: (f) => (f.priceMin !== null ? `ab ${f.priceMin.toLocaleString("de-DE")} €` : null),
+    clear: (f) => ({ ...f, priceMin: null }),
+  },
+  {
+    id: "price_max",
+    label: (f) => (f.priceMax !== null ? `bis ${f.priceMax.toLocaleString("de-DE")} €` : null),
+    clear: (f) => ({ ...f, priceMax: null }),
+  },
+  {
+    id: "year_min",
+    label: (f) => (f.yearMin !== null ? `Ab ${f.yearMin}` : null),
+    clear: (f) => ({ ...f, yearMin: null }),
+  },
+  {
+    id: "year_max",
+    label: (f) => (f.yearMax !== null ? `Bis EZ ${f.yearMax}` : null),
+    clear: (f) => ({ ...f, yearMax: null }),
+  },
+  {
+    id: "mileage_min",
+    label: (f) => (f.mileageMin !== null ? `ab ${f.mileageMin.toLocaleString("de-DE")} km` : null),
+    clear: (f) => ({ ...f, mileageMin: null }),
+  },
+  {
+    id: "mileage_max",
+    label: (f) => (f.mileageMax !== null ? `bis ${f.mileageMax.toLocaleString("de-DE")} km` : null),
+    clear: (f) => ({ ...f, mileageMax: null }),
+  },
+  { id: "condition", label: (f) => (f.condition ? f.condition : null), clear: (f) => ({ ...f, condition: "" }) },
+  { id: "city", label: (f) => (f.city ? `Ort ${f.city}` : null), clear: (f) => ({ ...f, city: "" }) },
+  {
+    id: "seller",
+    label: (f) => (f.seller === "haendler" ? "Händler" : f.seller === "privat" ? "Privat" : null),
+    clear: (f) => ({ ...f, seller: "" }),
+  },
+  {
+    id: "weight_max",
+    label: (f) =>
+      f.weightMax !== null
+        ? f.weightMax === weightLimitKg
+          ? "bis 3,5 t"
+          : `Gewicht bis ${f.weightMax.toLocaleString("de-DE")} kg`
+        : null,
+    clear: (f) => ({ ...f, weightMax: null }),
+  },
+  {
+    id: "length_min",
+    label: (f) => (f.lengthMin !== null ? `Länge ab ${f.lengthMin.toLocaleString("de-DE")} cm` : null),
+    clear: (f) => ({ ...f, lengthMin: null }),
+  },
+  {
+    id: "length_max",
+    label: (f) => (f.lengthMax !== null ? `Länge bis ${f.lengthMax.toLocaleString("de-DE")} cm` : null),
+    clear: (f) => ({ ...f, lengthMax: null }),
+  },
+  {
+    id: "power_min",
+    label: (f) => (f.powerMin !== null ? `ab ${f.powerMin.toLocaleString("de-DE")} PS` : null),
+    clear: (f) => ({ ...f, powerMin: null }),
+  },
+  { id: "solar", label: (f) => (f.solar ? "Solaranlage" : null), clear: (f) => ({ ...f, solar: false }) },
+  { id: "inverter", label: (f) => (f.inverter ? "Wechselrichter" : null), clear: (f) => ({ ...f, inverter: false }) },
+  { id: "awning", label: (f) => (f.awning ? "Markise" : null), clear: (f) => ({ ...f, awning: false }) },
+  { id: "air", label: (f) => (f.air ? "Luftfederung" : null), clear: (f) => ({ ...f, air: false }) },
+  { id: "fuel", label: (f) => (f.fuel ? f.fuel : null), clear: (f) => ({ ...f, fuel: "" }) },
+  {
+    id: "transmission",
+    label: (f) => (f.transmission ? f.transmission : null),
+    clear: (f) => ({ ...f, transmission: "" }),
+  },
+  { id: "bed", label: (f) => (f.bed ? `Bett ${f.bed}` : null), clear: (f) => ({ ...f, bed: "" }) },
+  { id: "climate", label: (f) => (f.climate ? f.climate : null), clear: (f) => ({ ...f, climate: "" }) },
+  {
+    id: "sleep_min",
+    label: (f) => (f.sleepMin !== null ? `ab ${f.sleepMin} Personen` : null),
+    clear: (f) => ({ ...f, sleepMin: null }),
+  },
+  { id: "heater", label: (f) => (f.heater ? "Standheizung" : null), clear: (f) => ({ ...f, heater: false }) },
+  { id: "shower", label: (f) => (f.shower ? "separate Dusche" : null), clear: (f) => ({ ...f, shower: false }) },
+  { id: "toilet", label: (f) => (f.toilet ? "WC" : null), clear: (f) => ({ ...f, toilet: false }) },
+  { id: "seating", label: (f) => (f.seating ? "Rundsitzgruppe" : null), clear: (f) => ({ ...f, seating: false }) },
+  { id: "sat", label: (f) => (f.sat ? "SAT-TV" : null), clear: (f) => ({ ...f, sat: false }) },
+  { id: "bike", label: (f) => (f.bike ? "Fahrradträger" : null), clear: (f) => ({ ...f, bike: false }) },
+  { id: "hitch", label: (f) => (f.hitch ? "Anhängerkupplung" : null), clear: (f) => ({ ...f, hitch: false }) },
+];
+
+export function filterChips(filters: VehicleFilters): FilterChip[] {
+  return chipRules.flatMap((rule) => {
+    const label = rule.label(filters);
+    if (!label) {
+      return [];
+    }
+
+    return [{ id: rule.id, label, href: searchHref(rule.clear(filters)) }];
+  });
 }
 
 export function hasAdvancedFilters(filters: VehicleFilters): boolean {

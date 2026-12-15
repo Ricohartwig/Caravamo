@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronDown, Heart, Menu, Scale, Search } from "lucide-react";
+import { Heart, Menu, Plus, Scale, Search, UserRound } from "lucide-react";
 import { signOut } from "@/actions/auth";
 import { listingCategories } from "@/lib/listing-options";
 
@@ -8,6 +8,15 @@ export type NavbarUser = {
   email: string;
   admin: boolean;
 };
+
+const primaryLinks = [
+  { href: "/suche", label: "Kaufen", active: true },
+  { href: "/suche?type=Wohnmobil", label: "Wohnmobile" },
+  { href: "/suche?type=Wohnwagen", label: "Wohnwagen" },
+  { href: "/marken", label: "Marken" },
+  { href: "/haendler", label: "Händler" },
+  { href: "/inserieren", label: "Verkaufen" },
+] as const;
 
 const infoLinks = [
   { href: "/preise", label: "Preise" },
@@ -19,9 +28,10 @@ const infoLinks = [
 export function Navbar({ user }: { user: NavbarUser | null }) {
   const savedHref = user ? "/dashboard/merkliste" : "/login?next=%2Fdashboard%2Fmerkliste";
   const compareHref = user ? "/dashboard/vergleich" : "/login?next=%2Fdashboard%2Fvergleich";
+  const accountHref = user ? "/dashboard" : "/login";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-foam/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-foam/95 backdrop-blur-md">
       <div className="page-shell flex h-[4.25rem] items-center gap-3">
         <Link href="/" className="flex items-center gap-2.5 font-display text-[1.05rem] font-semibold tracking-tight text-ink">
           <span className="grid size-9 place-items-center rounded-xl bg-pine text-sm font-bold text-foam shadow-[inset_0_-1px_0_rgba(255,255,255,0.15)]">
@@ -30,31 +40,20 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
           <span>Caravamo</span>
         </Link>
 
-        <nav aria-label="Hauptnavigation" className="hidden flex-1 items-center justify-center gap-1 xl:flex">
-          <NavMenu label="Fahrzeugsuche">
-            <MenuLink href="/suche">Alle Angebote</MenuLink>
-            {listingCategories.map((type) => (
-              <MenuLink key={type} href={`/suche?type=${encodeURIComponent(type)}`}>
-                {type}
-              </MenuLink>
-            ))}
-          </NavMenu>
-          <Link href="/marken" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
-            Marken
-          </Link>
-          <Link href="/haendler" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
-            Händler finden
-          </Link>
-          <NavMenu label="Informieren">
-            {infoLinks.map((link) => (
-              <MenuLink key={link.href} href={link.href}>
-                {link.label}
-              </MenuLink>
-            ))}
-          </NavMenu>
-          <Link href="/registrieren" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
-            Händler werden
-          </Link>
+        <nav aria-label="Hauptnavigation" className="hidden flex-1 items-center justify-center gap-0.5 xl:flex">
+          {primaryLinks.map((link) => (
+            <Link
+              key={link.href + link.label}
+              href={link.href}
+              className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                "active" in link && link.active
+                  ? "text-copper-dark underline decoration-2 underline-offset-8"
+                  : "text-muted hover:bg-sand hover:text-ink"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
           {user?.admin ? (
             <Link href="/admin" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
               Administration
@@ -63,14 +62,31 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
         </nav>
 
         <div className="ml-auto hidden items-center gap-1 lg:flex">
-          <IconLink href="/suche" label="Suche">
+          <form action="/suche" method="get" className="mr-2 hidden max-w-xs xl:block">
+            <label className="sr-only" htmlFor="nav-search">
+              Schnellsuche
+            </label>
+            <div className="relative">
+              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+              <input
+                id="nav-search"
+                name="brand"
+                placeholder="Marke oder Modell…"
+                className="h-10 w-56 rounded-full border border-line bg-mist pr-3 pl-9 text-sm outline-none transition focus:border-pine focus:bg-card focus:ring-2 focus:ring-[var(--ring)]"
+              />
+            </div>
+          </form>
+          <IconLink href="/suche" label="Suche" caption="Suche">
             <Search aria-hidden="true" className="size-4" />
           </IconLink>
-          <IconLink href={savedHref} label="Merkliste">
+          <IconLink href={compareHref} label="Vergleichen" caption="Vergleich">
+            <Scale aria-hidden="true" className="size-4" />
+          </IconLink>
+          <IconLink href={savedHref} label="Merkliste" caption="Merkliste">
             <Heart aria-hidden="true" className="size-4" />
           </IconLink>
-          <IconLink href={compareHref} label="Vergleich">
-            <Scale aria-hidden="true" className="size-4" />
+          <IconLink href={accountHref} label="Mein Konto" caption="Konto">
+            <UserRound aria-hidden="true" className="size-4" />
           </IconLink>
           <div className="ml-2 flex items-center gap-2">
             <AccountLinks user={user} />
@@ -87,12 +103,14 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
             className="absolute inset-x-0 top-[4.25rem] z-50 max-h-[calc(100vh-4.25rem)] overflow-y-auto border-t border-line bg-foam px-4 py-3 shadow-lg"
           >
             <ul className="flex flex-col gap-1 pb-4">
-              <li className="px-3 pt-2 text-xs font-semibold tracking-wide text-muted">Fahrzeugsuche</li>
-              <li>
-                <Link href="/suche" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                  Alle Angebote
-                </Link>
-              </li>
+              {primaryLinks.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link href={link.href} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="px-3 pt-2 text-xs font-semibold tracking-wide text-muted">Weitere Typen</li>
               {listingCategories.map((type) => (
                 <li key={type}>
                   <Link href={`/suche?type=${encodeURIComponent(type)}`} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
@@ -100,21 +118,6 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/marken" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                  Marken
-                </Link>
-              </li>
-              <li>
-                <Link href="/haendler" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                  Händler finden
-                </Link>
-              </li>
-              <li>
-                <Link href="/registrieren" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                  Händler werden
-                </Link>
-              </li>
               <li>
                 <Link href={savedHref} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
                   Merkliste
@@ -150,36 +153,25 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
   );
 }
 
-function NavMenu({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-muted marker:content-none hover:bg-sand hover:text-ink [&::-webkit-details-marker]:hidden">
-        {label}
-        <ChevronDown aria-hidden="true" className="size-3.5 transition group-open:rotate-180" />
-      </summary>
-      <div className="absolute left-0 top-full z-50 mt-2 min-w-52 rounded-2xl border border-line bg-card p-2 shadow-lg">
-        {children}
-      </div>
-    </details>
-  );
-}
-
-function MenuLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-sand">
-      {children}
-    </Link>
-  );
-}
-
-function IconLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+function IconLink({
+  href,
+  label,
+  caption,
+  children,
+}: {
+  href: string;
+  label: string;
+  caption: string;
+  children: ReactNode;
+}) {
   return (
     <Link
       href={href}
       aria-label={label}
-      className="inline-flex size-10 items-center justify-center rounded-xl text-ink hover:bg-sand"
+      className="inline-flex h-10 flex-col items-center justify-center rounded-xl px-2 text-ink hover:bg-sand"
     >
       {children}
+      <span className="mt-0.5 text-[0.65rem] font-semibold text-muted">{caption}</span>
     </Link>
   );
 }
@@ -194,18 +186,14 @@ function AccountLinks({
   if (!user) {
     return (
       <>
-        <Link
-          href="/login"
-          className={
-            stacked
-              ? "block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand"
-              : "px-2 text-sm font-semibold text-ink hover:text-pine"
-          }
-        >
-          Login
-        </Link>
-        <Link href="/inserieren" className="btn-primary">
-          Fahrzeug inserieren
+        {!stacked ? null : (
+          <Link href="/login" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
+            Login
+          </Link>
+        )}
+        <Link href="/inserieren" className="btn-primary gap-1.5">
+          <Plus aria-hidden="true" className="size-4" />
+          Inserat aufgeben
         </Link>
       </>
     );
@@ -213,26 +201,30 @@ function AccountLinks({
 
   return (
     <div className={stacked ? "flex flex-col gap-2" : "flex items-center gap-3"}>
-      <p className="max-w-32 truncate text-sm text-muted" title={user.email}>
-        {user.email}
-      </p>
-      <Link
-        href="/dashboard"
-        className={
-          stacked
-            ? "block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand"
-            : "text-sm font-semibold text-ink hover:text-pine"
-        }
-      >
-        Mein Konto
-      </Link>
-      <form action={signOut}>
-        <button type="submit" className="text-sm font-semibold text-ink hover:text-pine">
-          Abmelden
-        </button>
-      </form>
-      <Link href="/inserieren" className="btn-primary">
-        Fahrzeug inserieren
+      {stacked ? (
+        <>
+          <p className="px-3 text-sm text-muted" title={user.email}>
+            {user.email}
+          </p>
+          <Link href="/dashboard" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
+            Mein Konto
+          </Link>
+          <form action={signOut}>
+            <button type="submit" className="block w-full rounded-xl px-3 py-3 text-left text-base font-medium hover:bg-sand">
+              Abmelden
+            </button>
+          </form>
+        </>
+      ) : (
+        <form action={signOut}>
+          <button type="submit" className="text-sm font-semibold text-muted hover:text-pine">
+            Abmelden
+          </button>
+        </form>
+      )}
+      <Link href="/inserieren" className="btn-primary gap-1.5">
+        <Plus aria-hidden="true" className="size-4" />
+        Inserat aufgeben
       </Link>
     </div>
   );

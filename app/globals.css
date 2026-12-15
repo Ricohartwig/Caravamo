@@ -168,16 +168,10 @@
     font-weight: 600;
   }
 
-  .chip-active {
-    border-color: color-mix(in srgb, var(--pine) 45%, var(--line));
-    background: var(--sand);
-    color: var(--pine);
-  }
-
   .page-shell {
     margin-inline: auto;
     width: 100%;
-    max-width: 72rem;
+    max-width: 80rem;
     padding-inline: 1rem;
   }
 
@@ -189,8 +183,26 @@
 
   .hero-veil {
     background:
-      linear-gradient(90deg, color-mix(in srgb, var(--pine-deep) 78%, transparent) 0%, color-mix(in srgb, var(--pine-deep) 42%, transparent) 48%, color-mix(in srgb, var(--pine-deep) 18%, transparent) 100%),
-      linear-gradient(180deg, color-mix(in srgb, var(--pine-deep) 35%, transparent) 0%, transparent 42%, color-mix(in srgb, var(--pine-deep) 55%, transparent) 100%);
+      linear-gradient(90deg, color-mix(in srgb, var(--pine-deep) 72%, transparent) 0%, color-mix(in srgb, var(--pine-deep) 38%, transparent) 45%, color-mix(in srgb, var(--pine-deep) 12%, transparent) 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--pine-deep) 28%, transparent) 0%, transparent 48%, color-mix(in srgb, var(--pine-deep) 62%, transparent) 100%);
+  }
+
+  .home-tab.is-active::after,
+  button.home-tab[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--copper-dark);
+  }
+
+  .chip-active {
+    border-color: color-mix(in srgb, var(--copper) 40%, var(--line));
+    background: color-mix(in srgb, var(--copper) 12%, white);
+    color: var(--copper-dark);
   }
 
   @media (prefers-reduced-motion: no-preference) {

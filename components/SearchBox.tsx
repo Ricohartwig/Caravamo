@@ -1,24 +1,96 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
-import { BodyGlyph, type BodyGlyphKind } from "@/components/BodyGlyph";
-import { formatOfferCount } from "@/lib/format";
-import { conditions } from "@/lib/listing-options";
+import { ArrowRight, Star } from "lucide-react";
+import { bodyTypes } from "@/lib/listing-options";
+import { weightLimitKg } from "@/lib/filters";
 import { listManufacturers } from "@/lib/manufacturers";
 
-const homeBodies: Array<{ href: string; label: string; glyph: BodyGlyphKind }> = [
-  { href: "/suche?body=Teilintegriert", label: "Teilintegriert", glyph: "teil" },
-  { href: "/suche?body=Vollintegriert", label: "Integriert", glyph: "voll" },
-  { href: "/suche?body=Alkoven", label: "Alkoven", glyph: "alkoven" },
-  { href: "/suche?body=Kastenwagen%20(Campervan)", label: "Kastenwagen", glyph: "kasten" },
-  { href: "/suche?type=Wohnwagen", label: "Wohnwagen", glyph: "wohnwagen" },
-  { href: "/suche?type=Dachzelt%2FFaltanh%C3%A4nger", label: "Dachzelt", glyph: "dachzelt" },
-];
+const popularSearches = [
+  { href: "/suche?body=Kastenwagen%20(Campervan)&length_max=600", label: "Kastenwagen unter 6 m" },
+  { href: "/suche?type=Wohnwagen&price_max=25000", label: "Wohnwagen bis 25.000 €" },
+  { href: "/suche?body=Teilintegriert&sleep_min=4", label: "Teilintegriert ab 4 Personen" },
+  { href: "/suche?weight_max=3500", label: "bis 3,5 t Führerschein B" },
+  { href: "/suche?body=Alkoven", label: "Alkoven Familienmobil" },
+] as const;
+
+const priceOptions = [15000, 25000, 35000, 50000, 75000, 100000, 150000, 200000, 300000] as const;
+
+const homeBodies = [
+  ...bodyTypes.Wohnmobil.slice(0, 4),
+  ...bodyTypes.Wohnwagen.slice(0, 2),
+] as const;
 
 const homeScript = `
 (function () {
   var form = document.getElementById("home-search");
   if (!form || form.getAttribute("data-ready") === "1") return;
   form.setAttribute("data-ready", "1");
+  var typeField = document.getElementById("home-type");
+  var bodyField = document.getElementById("home-body");
+  var tabs = form.querySelectorAll("[data-home-tab]");
+  var bodySelect = document.getElementById("home-body-select");
+  function applyTab(tab) {
+    var kind = tab.getAttribute("data-home-tab") || "";
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].setAttribute("aria-pressed", tabs[i] === tab ? "true" : "false");
+      tabs[i].classList.toggle("is-active", tabs[i] === tab);
+    }
+    if (!typeField || !bodyField) return;
+    if (kind === "wohnwagen") {
+      typeField.value = "Wohnwagen";
+      bodyField.value = "";
+    } else if (kind === "kasten") {
+      typeField.value = "Wohnmobil";
+      bodyField.value = "Kastenwagen (Campervan)";
+      if (bodySelect) bodySelect.value = "Kastenwagen (Campervan)";
+    } else {
+      typeField.value = "Wohnmobil";
+      bodyField.value = "";
+    }
+  }
+  for (var t = 0; t < tabs.length; t++) {
+    tabs[t].addEventListener("click", function (event) {
+      event.preventDefault();
+      applyTab(event.currentTarget);
+    });
+  }
+  if (bodySelect && bodyField) {
+    bodySelect.addEventListener("change", function () {
+      bodyField.value = bodySelect.value;
+      if (bodySelect.value === "Kastenwagen (Campervan)" && typeField) {
+        typeField.value = "Wohnmobil";
+      }
+    });
+  }
+  var sleepButtons = form.querySelectorAll("[data-sleep]");
+  var sleepField = document.getElementById("home-sleep");
+  for (var s = 0; s < sleepButtons.length; s++) {
+    sleepButtons[s].addEventListener("click", function (event) {
+      event.preventDefault();
+      var button = event.currentTarget;
+      var value = button.getAttribute("data-sleep") || "";
+      var already = sleepField && sleepField.value === value;
+      if (sleepField) sleepField.value = already ? "" : value;
+      for (var i = 0; i < sleepButtons.length; i++) {
+        var pressed = !already && sleepButtons[i] === button;
+        sleepButtons[i].setAttribute("aria-pressed", pressed ? "true" : "false");
+      }
+    });
+  }
+  var weightButtons = form.querySelectorAll("[data-weight]");
+  var weightField = document.getElementById("home-weight");
+  for (var w = 0; w < weightButtons.length; w++) {
+    weightButtons[w].addEventListener("click", function (event) {
+      event.preventDefault();
+      var button = event.currentTarget;
+      var value = button.getAttribute("data-weight") || "";
+      var already = weightField && weightField.value === value;
+      if (weightField) weightField.value = already ? "" : value;
+      for (var i = 0; i < weightButtons.length; i++) {
+        var pressed = !already && weightButtons[i] === button;
+        weightButtons[i].setAttribute("aria-pressed", pressed ? "true" : "false");
+      }
+    });
+  }
   form.addEventListener("submit", function () {
     var fields = form.elements;
     for (var i = 0; i < fields.length; i++) {
@@ -27,71 +99,121 @@ const homeScript = `
       if (field.value === "") field.disabled = true;
     }
   });
+  var first = form.querySelector('[data-home-tab="wohnmobil"]');
+  if (first) applyTab(first);
 })();
 `;
 
 export function SearchBox({ count }: { count: number | null }) {
+  const ctaLabel =
+    count === null
+      ? "Fahrzeuge anzeigen"
+      : `${new Intl.NumberFormat("de-DE").format(count)} Fahrzeuge anzeigen`;
+
   return (
-    <div className="surface-card rounded-[1.6rem] p-4 shadow-[0_18px_50px_rgba(15,26,22,0.12)] sm:p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Schnellsuche</p>
-          <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight">Wohnmobile und Wohnwagen kaufen</h2>
-        </div>
-        <Link href="/suche?erweitert=1" className="text-sm font-semibold text-pine hover:underline">
-          Alle Filter öffnen
+    <div className="overflow-hidden rounded-[1.35rem] border border-line bg-card shadow-[0_22px_60px_rgba(15,26,22,0.14)]">
+      <div className="flex flex-wrap items-end gap-1 border-b border-line px-3 pt-2 sm:px-5">
+        <TabButton id="wohnmobil" label="Wohnmobile" pressed />
+        <TabButton id="wohnwagen" label="Wohnwagen" />
+        <TabButton id="kasten" label="Kastenwagen & Campervans" />
+        <Link
+          href="/inserieren"
+          className="mb-px ml-auto inline-flex h-11 items-center px-3 text-sm font-semibold text-muted transition hover:text-copper-dark"
+        >
+          Verkaufen
         </Link>
       </div>
-      <ul className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6">
-        {homeBodies.map((entry) => (
-          <li key={entry.label}>
-            <Link
-              href={entry.href}
-              className="group flex h-full min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-card px-2 py-3 text-center text-[0.7rem] font-semibold leading-tight text-pine transition hover:border-pine hover:bg-sand focus-visible:border-pine focus-visible:bg-sand focus-visible:outline-none sm:text-xs"
-            >
-              <BodyGlyph kind={entry.glyph} className="h-8 w-14 text-pine transition group-hover:scale-[1.03]" />
+
+      <form id="home-search" action="/suche" method="get" aria-label="Fahrzeugsuche" className="p-4 sm:p-5">
+        <input id="home-type" type="hidden" name="type" defaultValue="Wohnmobil" />
+        <input id="home-body" type="hidden" name="body" defaultValue="" />
+        <input id="home-sleep" type="hidden" name="sleep_min" defaultValue="" />
+        <input id="home-weight" type="hidden" name="weight_max" defaultValue="" />
+
+        <div className="grid gap-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:items-end">
+          <label className="block text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+            Fahrzeugtyp
+            <select id="home-body-select" defaultValue="" className="field-control mt-1.5 h-12 py-2 text-sm">
+              <option value="">Alle Typen</option>
+              {homeBodies.map((body) => (
+                <option key={body} value={body}>
+                  {body.replace(/ \(.*\)$/, "")}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label htmlFor="home-brand" className="block text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+            Marke & Modell
+            <input
+              id="home-brand"
+              name="brand"
+              list="marken-vorschlaege"
+              placeholder="Alle Marken"
+              className="field-control mt-1.5 h-12 py-2 text-sm"
+            />
+          </label>
+
+          <label htmlFor="home-price" className="block text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+            Preis bis
+            <select id="home-price" name="price_max" defaultValue="" className="field-control mt-1.5 h-12 py-2 text-sm">
+              <option value="">Beliebig</option>
+              {priceOptions.map((price) => (
+                <option key={price} value={price}>
+                  {price.toLocaleString("de-DE")} €
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <fieldset className="min-w-0">
+            <legend className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">Schlafplätze</legend>
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+              <ToggleButton dataAttr="data-sleep" value="2" label="ab 2 Pers." />
+              <ToggleButton dataAttr="data-sleep" value="4" label="ab 4 Pers." />
+            </div>
+          </fieldset>
+
+          <fieldset className="min-w-0">
+            <legend className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+              Zul. Gesamtgewicht
+            </legend>
+            <div className="mt-1.5 grid grid-cols-1 gap-1.5">
+              <ToggleButton dataAttr="data-weight" value={String(weightLimitKg)} label="bis 3,5 t" />
+            </div>
+          </fieldset>
+
+          <label htmlFor="home-city" className="block text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+            Ort
+            <input
+              id="home-city"
+              name="city"
+              placeholder="z. B. Hamburg"
+              className="field-control mt-1.5 h-12 py-2 text-sm"
+            />
+          </label>
+
+          <button type="submit" className="btn-primary h-12 w-full gap-2 px-4 text-sm lg:min-w-[13.5rem]">
+            <span className="truncate">{ctaLabel}</span>
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </button>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <Star aria-hidden="true" className="size-3.5 text-copper" />
+            Beliebte Suchen
+          </p>
+          {popularSearches.map((entry) => (
+            <Link key={entry.href} href={entry.href} className="text-xs font-semibold text-pine hover:underline">
               {entry.label}
             </Link>
-          </li>
-        ))}
-      </ul>
-      <form
-        id="home-search"
-        action="/suche"
-        method="get"
-        aria-label="Fahrzeugsuche"
-        className="mt-5 grid gap-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end"
-      >
-        <label htmlFor="brand" className="text-sm font-medium">
-          Marke
-          <input id="brand" name="brand" list="marken-vorschlaege" className="field-control" />
-        </label>
-        <label htmlFor="condition" className="text-sm font-medium">
-          Zustand
-          <select id="condition" name="condition" defaultValue="" className="field-control">
-            <option value="">Neu und gebraucht</option>
-            {conditions.map((condition) => (
-              <option key={condition} value={condition}>
-                {condition}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor="sleep-min" className="text-sm font-medium">
-          Schlafplätze mind.
-          <select id="sleep-min" name="sleep_min" defaultValue="" className="field-control">
-            <option value="">Egal</option>
-            {[2, 3, 4, 5, 6].map((places) => (
-              <option key={places} value={places}>
-                {places}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className="btn-pine h-12 px-5">
-          <Search aria-hidden="true" className="size-4" />
-          {count === null ? "Suchen" : formatOfferCount(count)}
-        </button>
+          ))}
+          <Link href="/suche?erweitert=1" className="ml-auto text-xs font-semibold text-copper-dark hover:underline">
+            Alle Filter öffnen
+          </Link>
+        </div>
+
         <datalist id="marken-vorschlaege">
           {listManufacturers().map((entry) => (
             <option key={entry.slug} value={entry.name} />
@@ -100,5 +222,40 @@ export function SearchBox({ count }: { count: number | null }) {
         <script dangerouslySetInnerHTML={{ __html: homeScript }} />
       </form>
     </div>
+  );
+}
+
+function TabButton({ id, label, pressed = false }: { id: string; label: string; pressed?: boolean }) {
+  return (
+    <button
+      type="button"
+      data-home-tab={id}
+      aria-pressed={pressed ? "true" : "false"}
+      className={`home-tab relative -mb-px inline-flex h-11 items-center px-3 text-sm font-semibold text-muted transition hover:text-ink aria-[pressed=true]:text-copper-dark ${pressed ? "is-active" : ""}`}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ToggleButton({
+  dataAttr,
+  value,
+  label,
+}: {
+  dataAttr: "data-sleep" | "data-weight";
+  value: string;
+  label: string;
+}) {
+  const props = { [dataAttr]: value } as Record<string, string>;
+  return (
+    <button
+      type="button"
+      {...props}
+      aria-pressed="false"
+      className="inline-flex h-12 items-center justify-center rounded-[0.85rem] border border-line bg-mist px-2 text-center text-xs font-semibold text-ink transition hover:border-pine/40 hover:bg-card aria-[pressed=true]:border-copper aria-[pressed=true]:bg-[color-mix(in_srgb,var(--copper)_12%,white)] aria-[pressed=true]:text-copper-dark"
+    >
+      {label}
+    </button>
   );
 }
