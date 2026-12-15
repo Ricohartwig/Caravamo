@@ -8,6 +8,7 @@ import { payForListing } from "@/actions/checkout";
 import { publishWithPackage } from "@/actions/packages";
 import { DeleteListingButton } from "@/components/dashboard/DeleteListingButton";
 import { ListingControls } from "@/components/dashboard/ListingControls";
+import { ListingQualityBadge } from "@/components/listing/ListingQualityPanel";
 import { VehiclePlaceholder } from "@/components/VehiclePlaceholder";
 import { accountProfile, currentUser } from "@/lib/account";
 import { packageAllowance } from "@/lib/dealer-subscription";
@@ -69,7 +70,10 @@ async function OwnedListings({
   const stand = filters.some((filter) => filter.id === requested) ? (requested as (typeof filters)[number]["id"]) : "alle";
   const profile = await accountProfile(user.id);
   const allowance = profile.business ? await packageAllowance(user.id) : null;
-  const vehicles = await listOwnedVehicles(user.id);
+  const vehicles = await listOwnedVehicles(user.id, {
+    city: profile.city,
+    postalCode: profile.postalCode,
+  });
   const visibleVehicles = vehicles.filter((vehicle) => stand === "alle" || listingStand(vehicle.status, vehicle.publishedUntil) === stand);
 
   return (
@@ -145,6 +149,7 @@ function OwnedListingRow({ vehicle, packageFree }: { vehicle: OwnedVehicle; pack
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-lg font-semibold">{vehicle.title}</h2>
           <p className="rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-pine">{standLabel(stand)}</p>
+          <ListingQualityBadge score={vehicle.qualityScore} level={vehicle.qualityLevel} />
         </div>
         <p className="mt-1 text-sm text-muted">
           {formatPrice(vehicle.price)} · {vehicle.type}

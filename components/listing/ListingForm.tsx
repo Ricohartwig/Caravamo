@@ -1,12 +1,18 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { createListing, updateListing } from "@/actions/listings";
 import { bodyOptions, isFieldVisible, listingSections, type ListingField } from "@/lib/listing-sections";
 import { listingDefaults, listingFormSchema, type ListingFormInput, type ListingOutput } from "@/lib/listing-schema";
+import {
+  evaluateListingQuality,
+  PUBLISH_SCORE_THRESHOLD,
+  type ListingQualityLocation,
+} from "@/lib/listing-quality";
 import { ImageUpload, type UploadedImage } from "@/components/listing/ImageUpload";
+import { ListingQualityPanel } from "@/components/listing/ListingQualityPanel";
 
 const fieldClassName =
   "mt-1.5 w-full rounded-xl border border-line bg-foam px-3 py-3 text-base text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine";
@@ -16,6 +22,7 @@ type ListingFormProps = {
   initialValues?: ListingFormInput;
   initialImages?: UploadedImage[];
   requiresPayment?: boolean;
+  location?: ListingQualityLocation | null;
 };
 
 export function ListingForm({
@@ -23,28 +30,58 @@ export function ListingForm({
   initialValues,
   initialImages = [],
   requiresPayment = !listingId,
+  location = null,
 }: ListingFormProps) {
   const [images, setImages] = useState<UploadedImage[]>(initialImages);
   const [uploading, setUploading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [showSoftWarning, setShowSoftWarning] = useState(false);
+  const formTopRef = useRef<HTMLDivElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const softWarningAckRef = useRef(false);
   const {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     control,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<ListingFormInput, unknown, ListingOutput>({
     resolver: zodResolver(listingFormSchema),
     defaultValues: initialValues ?? listingDefaults,
   });
+  const watchedValues = useWatch({ control });
   const category = useWatch({ control, name: "category" });
   const grossWeight = useWatch({ control, name: "gross_weight_kg" });
   const curbWeight = useWatch({ control, name: "curb_weight_kg" });
   const sections = listingSections(category);
   const payload = payloadKg(grossWeight, curbWeight);
+  const quality = evaluateListingQuality({
+    values: watchedValues ?? getValues(),
+    imageCount: images.length,
+    location,
+  });
+
+  useEffect(() => {
+    softWarningAckRef.current = false;
+    setShowSoftWarning(false);
+  }, [quality.score, images.length]);
 
   async function onSubmit(values: ListingOutput) {
     setFormError(null);
+    const currentQuality = evaluateListingQuality({
+      values,
+      imageCount: images.length,
+      location,
+    });
+
+    if (requiresPayment && currentQuality.score < PUBLISH_SCORE_THRESHOLD && !softWarningAckRef.current) {
+      setShowSoftWarning(true);
+      formTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
     const payload = {
       ...values,
       images: images.map((image) => ({ path: image.path })),
@@ -55,53 +92,126 @@ export function ListingForm({
     }
   }
 
+  function acknowledgeSoftWarning(andSubmit: boolean) {
+    softWarningAckRef.current = true;
+    setShowSoftWarning(false);
+    if (andSubmit) {
+      formRef.current?.requestSubmit();
+    }
+  }
+
+  function focusField(focus: string) {
+    if (focus === "images") {
+      document.getElementById("listing-images")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    if (focus === "location") {
+      return;
+    }
+
+    try {
+      setFocus(focus as keyof ListingFormInput);
+      document.getElementById(focus)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch {
+      document.getElementById(focus)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
   return (
-    <form
-      className="mt-8 space-y-6"
-      noValidate
-      onSubmit={(event) => {
-        void handleSubmit(onSubmit, () => {
-          setFormError("Bitte prüfe die markierten Angaben.");
-        })(event);
-      }}
-    >
-      <p className="text-sm leading-6 text-muted">
-        Wähle zuerst die Fahrzeugart. Motor und Abgasnorm erscheinen nur beim Wohnmobil, der Mover bei Wohnwagen und Zeltanhängern.
-      </p>
-      {sections.map((section) => (
-        <fieldset key={section.id} className="rounded-2xl border border-line bg-card p-4 sm:p-5">
-          <legend className="px-1 text-base font-semibold">{section.title}</legend>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {section.fields.map((field) => (
-              <Field
-                key={field.name}
-                field={field}
-                category={category}
-                register={register}
-                error={messageFor(errors, field.name)}
-                onCategoryChange={() => setValue("body_type", "")}
-              />
-            ))}
-          </div>
-          {section.id === "masse" && payload !== null ? (
-            <p className="mt-4 text-sm font-medium text-pine">Zuladung: {payload} kg</p>
-          ) : null}
-        </fieldset>
-      ))}
-      <ImageUpload images={images} onChange={setImages} onPendingChange={setUploading} />
-      {formError ? (
-        <p role="alert" className="text-sm text-copper-dark">
-          {formError}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={isSubmitting || uploading}
-        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-copper-dark px-5 text-sm font-semibold text-foam hover:bg-copper disabled:opacity-70 sm:w-auto"
+    <div ref={formTopRef} className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
+      <form
+        ref={formRef}
+        className="space-y-6"
+        noValidate
+        onSubmit={(event) => {
+          void handleSubmit(onSubmit, () => {
+            setFormError("Bitte prüfe die markierten Angaben.");
+          })(event);
+        }}
       >
-        {isSubmitting ? "Bitte warten" : submitLabel(Boolean(listingId), requiresPayment)}
-      </button>
-    </form>
+        <div className="lg:hidden">
+          <ListingQualityPanel
+            quality={quality}
+            publishBlockedSoft={showSoftWarning}
+            onDismissWarning={() => acknowledgeSoftWarning(true)}
+            onFocusField={focusField}
+            compact
+          />
+        </div>
+
+        <p className="text-sm leading-6 text-muted">
+          Wähle zuerst die Fahrzeugart. Motor und Abgasnorm erscheinen nur beim Wohnmobil, der Mover bei Wohnwagen und
+          Zeltanhängern. Rechts siehst du live, wie stark dein Inserat bei Käufern ankommt.
+        </p>
+        {sections.map((section) => (
+          <fieldset key={section.id} className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+            <legend className="px-1 text-base font-semibold">{section.title}</legend>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {section.fields.map((field) => (
+                <Field
+                  key={field.name}
+                  field={field}
+                  category={category}
+                  register={register}
+                  error={messageFor(errors, field.name)}
+                  onCategoryChange={() => setValue("body_type", "")}
+                />
+              ))}
+            </div>
+            {section.id === "masse" && payload !== null ? (
+              <p className="mt-4 text-sm font-medium text-pine">Zuladung: {payload} kg</p>
+            ) : null}
+          </fieldset>
+        ))}
+        <div id="listing-images">
+          <ImageUpload images={images} onChange={setImages} onPendingChange={setUploading} />
+        </div>
+        {formError ? (
+          <p role="alert" className="text-sm text-copper-dark">
+            {formError}
+          </p>
+        ) : null}
+        {showSoftWarning && quality.publishWarning ? (
+          <div className="rounded-2xl border border-copper/40 bg-[color-mix(in_srgb,var(--copper)_10%,white)] p-4" role="status">
+            <p className="text-sm font-semibold text-copper-dark">Qualitäts-Hinweis vor dem Speichern</p>
+            <p className="mt-1 text-sm leading-6 text-ink">{quality.publishWarning}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => acknowledgeSoftWarning(true)}
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-copper-dark px-4 text-sm font-semibold text-foam hover:bg-copper"
+              >
+                Trotzdem speichern
+              </button>
+              <button
+                type="button"
+                onClick={() => focusField(quality.items.find((entry) => entry.status !== "done")?.focus ?? "images")}
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-foam px-4 text-sm font-semibold hover:bg-sand"
+              >
+                Offenen Punkt ansehen
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <button
+          type="submit"
+          disabled={isSubmitting || uploading}
+          className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-copper-dark px-5 text-sm font-semibold text-foam hover:bg-copper disabled:opacity-70 sm:w-auto"
+        >
+          {isSubmitting ? "Bitte warten" : submitLabel(Boolean(listingId), requiresPayment)}
+        </button>
+      </form>
+
+      <div className="sticky top-24 hidden lg:block">
+        <ListingQualityPanel
+          quality={quality}
+          publishBlockedSoft={showSoftWarning}
+          onDismissWarning={() => acknowledgeSoftWarning(true)}
+          onFocusField={focusField}
+        />
+      </div>
+    </div>
   );
 }
 

@@ -74,7 +74,8 @@ export function ImageUpload({ images, onChange, onPendingChange }: ImageUploadPr
     <fieldset className="rounded-2xl border border-line bg-card p-4 sm:p-5">
       <legend className="px-1 text-base font-semibold">Bilder</legend>
       <p className="mt-2 text-sm leading-6 text-muted">
-        JPG, PNG oder WebP, höchstens 10 MB pro Bild. Ziehe die Bilder in die gewünschte Reihenfolge. Das erste Bild ist das Hauptbild.
+        JPG, PNG oder WebP, höchstens 10 MB pro Bild. Ziehe die Bilder in die gewünschte Reihenfolge. Das erste Bild ist das
+        Hauptbild. Empfohlen sind mindestens 3 Fotos, ideal 6–8 mit Außenansicht, Innenraum, Küche, Bad und Technik.
       </p>
       <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-foam px-4 py-8 text-center hover:bg-sand">
         <ImagePlus aria-hidden="true" className="size-6 text-pine" />
