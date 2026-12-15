@@ -42,15 +42,18 @@
 
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
+    overflow-x: clip;
     background:
       radial-gradient(1200px 500px at 10% -10%, color-mix(in srgb, var(--pine) 10%, transparent), transparent 60%),
       radial-gradient(900px 420px at 100% 0%, color-mix(in srgb, var(--copper) 12%, transparent), transparent 55%),
       var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   ::selection {
@@ -172,12 +175,12 @@
     margin-inline: auto;
     width: 100%;
     max-width: 80rem;
-    padding-inline: 1rem;
+    padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
   }
 
   @media (min-width: 640px) {
     .page-shell {
-      padding-inline: 1.5rem;
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px)) max(1.5rem, env(safe-area-inset-right, 0px));
     }
   }
 

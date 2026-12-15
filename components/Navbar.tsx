@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Heart, Menu, Plus, Scale, Search, UserRound } from "lucide-react";
+import { Heart, Plus, Scale, Search, UserRound } from "lucide-react";
 import { signOut } from "@/actions/auth";
-import { listingCategories } from "@/lib/listing-options";
+import { MobileNav } from "@/components/MobileNav";
 
 export type NavbarUser = {
   email: string;
@@ -32,21 +32,24 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
   const accountHref = user ? "/dashboard" : "/login";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-foam/95 backdrop-blur-md">
-      <div className="page-shell flex h-[4.25rem] items-center gap-3">
-        <Link href="/" className="flex items-center gap-2.5 font-display text-[1.05rem] font-semibold tracking-tight text-ink">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-foam/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="page-shell relative flex h-[4.25rem] min-w-0 items-center gap-2 sm:gap-3">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2.5 font-display text-[1.05rem] font-semibold tracking-tight text-ink"
+        >
           <span className="grid size-9 place-items-center rounded-xl bg-pine text-sm font-bold text-foam shadow-[inset_0_-1px_0_rgba(255,255,255,0.15)]">
             C
           </span>
           <span>Caravamo</span>
         </Link>
 
-        <nav aria-label="Hauptnavigation" className="hidden flex-1 items-center justify-center gap-0.5 xl:flex">
+        <nav aria-label="Hauptnavigation" className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex">
           {primaryLinks.map((link) => (
             <Link
               key={link.href + link.label}
               href={link.href}
-              className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
+              className={`rounded-xl px-2.5 py-2 text-sm font-semibold transition 2xl:px-3 ${
                 "active" in link && link.active
                   ? "text-copper-dark underline decoration-2 underline-offset-8"
                   : "text-muted hover:bg-sand hover:text-ink"
@@ -56,14 +59,14 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
             </Link>
           ))}
           {user?.admin ? (
-            <Link href="/admin" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
+            <Link href="/admin" className="rounded-xl px-2.5 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink 2xl:px-3">
               Administration
             </Link>
           ) : null}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-1 lg:flex">
-          <form action="/suche" method="get" className="mr-2 hidden max-w-xs xl:block">
+        <div className="ml-auto hidden min-w-0 shrink items-center gap-0.5 lg:flex xl:ml-0">
+          <form action="/suche" method="get" className="mr-1 hidden max-w-xs 2xl:block">
             <label className="sr-only" htmlFor="nav-search">
               Schnellsuche
             </label>
@@ -73,11 +76,11 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                 id="nav-search"
                 name="brand"
                 placeholder="Marke oder Modell…"
-                className="h-10 w-56 rounded-full border border-line bg-mist pr-3 pl-9 text-sm outline-none transition focus:border-pine focus:bg-card focus:ring-2 focus:ring-[var(--ring)]"
+                className="h-10 w-52 rounded-full border border-line bg-mist pr-3 pl-9 text-sm outline-none transition focus:border-pine focus:bg-card focus:ring-2 focus:ring-[var(--ring)]"
               />
             </div>
           </form>
-          <IconLink href="/suche" label="Suche" caption="Suche">
+          <IconLink href="/suche" label="Suche" caption="Suche" className="2xl:hidden">
             <Search aria-hidden="true" className="size-4" />
           </IconLink>
           <IconLink href={compareHref} label="Vergleichen" caption="Vergleich">
@@ -89,66 +92,19 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
           <IconLink href={accountHref} label="Mein Konto" caption="Konto">
             <UserRound aria-hidden="true" className="size-4" />
           </IconLink>
-          <div className="ml-2 flex items-center gap-2">
+          <div className="ml-1 flex items-center gap-2">
             <AccountLinks user={user} />
           </div>
         </div>
 
-        <details className="ml-auto lg:hidden">
-          <summary className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border border-line bg-card [&::-webkit-details-marker]:hidden">
-            <Menu aria-hidden="true" className="size-5" />
-            <span className="sr-only">Menü</span>
-          </summary>
-          <nav
-            aria-label="Mobilnavigation"
-            className="absolute inset-x-0 top-[4.25rem] z-50 max-h-[calc(100vh-4.25rem)] overflow-y-auto border-t border-line bg-foam px-4 py-3 shadow-lg"
-          >
-            <ul className="flex flex-col gap-1 pb-4">
-              {primaryLinks.map((link) => (
-                <li key={link.href + link.label}>
-                  <Link href={link.href} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-              <li className="px-3 pt-2 text-xs font-semibold tracking-wide text-muted">Weitere Typen</li>
-              {listingCategories.map((type) => (
-                <li key={type}>
-                  <Link href={`/suche?type=${encodeURIComponent(type)}`} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                    {type}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href={savedHref} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                  Merkliste
-                </Link>
-              </li>
-              <li>
-                <Link href={compareHref} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                  Vergleich
-                </Link>
-              </li>
-              {infoLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-              {user?.admin ? (
-                <li>
-                  <Link href="/admin" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
-                    Administration
-                  </Link>
-                </li>
-              ) : null}
-              <li className="px-3 py-2">
-                <AccountLinks user={user} stacked />
-              </li>
-            </ul>
-          </nav>
-        </details>
+        <MobileNav
+          primaryLinks={primaryLinks}
+          infoLinks={infoLinks}
+          savedHref={savedHref}
+          compareHref={compareHref}
+          admin={Boolean(user?.admin)}
+          account={<AccountLinks user={user} stacked />}
+        />
       </div>
     </header>
   );
@@ -159,17 +115,19 @@ function IconLink({
   label,
   caption,
   children,
+  className = "",
 }: {
   href: string;
   label: string;
   caption: string;
   children: ReactNode;
+  className?: string;
 }) {
   return (
     <Link
       href={href}
       aria-label={label}
-      className="inline-flex h-10 flex-col items-center justify-center rounded-xl px-2 text-ink hover:bg-sand"
+      className={`inline-flex h-10 flex-col items-center justify-center rounded-xl px-1.5 text-ink hover:bg-sand sm:px-2 ${className}`}
     >
       {children}
       <span className="mt-0.5 text-[0.65rem] font-semibold text-muted">{caption}</span>
@@ -184,6 +142,19 @@ function AccountLinks({
   user: NavbarUser | null;
   stacked?: boolean;
 }) {
+  const cta = stacked ? (
+    <Link href="/inserieren" className="btn-primary w-full gap-1.5">
+      <Plus aria-hidden="true" className="size-4" />
+      Inserat aufgeben
+    </Link>
+  ) : (
+    <Link href="/inserieren" className="btn-primary gap-1.5 px-3 2xl:px-[1.1rem]">
+      <Plus aria-hidden="true" className="size-4" />
+      <span className="2xl:hidden">Inserieren</span>
+      <span className="hidden 2xl:inline">Inserat aufgeben</span>
+    </Link>
+  );
+
   if (!user) {
     return (
       <>
@@ -192,10 +163,7 @@ function AccountLinks({
             Login
           </Link>
         )}
-        <Link href="/inserieren" className="btn-primary gap-1.5">
-          <Plus aria-hidden="true" className="size-4" />
-          Inserat aufgeben
-        </Link>
+        {cta}
       </>
     );
   }
@@ -204,7 +172,7 @@ function AccountLinks({
     <div className={stacked ? "flex flex-col gap-2" : "flex items-center gap-3"}>
       {stacked ? (
         <>
-          <p className="px-3 text-sm text-muted" title={user.email}>
+          <p className="truncate px-3 text-sm text-muted" title={user.email}>
             {user.email}
           </p>
           <Link href="/dashboard" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
@@ -223,10 +191,7 @@ function AccountLinks({
           </button>
         </form>
       )}
-      <Link href="/inserieren" className="btn-primary gap-1.5">
-        <Plus aria-hidden="true" className="size-4" />
-        Inserat aufgeben
-      </Link>
+      {cta}
     </div>
   );
 }

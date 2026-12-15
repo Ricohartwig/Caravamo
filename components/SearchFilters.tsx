@@ -129,8 +129,10 @@ const layoutStyle = `
     left: 0;
     z-index: 60;
     width: min(100%, 26rem);
+    max-width: 100%;
     border-radius: 0;
     box-shadow: 8px 0 30px rgba(15, 26, 22, 0.12);
+    padding-top: env(safe-area-inset-top, 0px);
   }
 }
 `;
@@ -174,10 +176,15 @@ const filterScript = `
       if (input.value) range.value = input.value;
     });
   }
+  function lockScroll() {
+    var mobile = window.matchMedia("(max-width: 1023px)").matches;
+    document.documentElement.classList.toggle("overflow-hidden", expand.checked && mobile);
+  }
   function mark() {
     var open = expand.checked ? "true" : "false";
     var toggles = form.querySelectorAll("[data-expand-toggle]");
     for (var i = 0; i < toggles.length; i++) toggles[i].setAttribute("aria-expanded", open);
+    lockScroll();
   }
   if (weight) weight.addEventListener("input", paint);
   if (preset && weight) {
@@ -204,6 +211,7 @@ const filterScript = `
   bindRange("filter-year-range", "filter-year-min", false);
   bindRange("filter-km-range", "filter-km-max", true);
   expand.addEventListener("change", mark);
+  window.addEventListener("resize", lockScroll);
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && expand.checked) {
       expand.checked = false;
@@ -572,7 +580,7 @@ export function SearchShell({
             </div>
           </div>
 
-          <div className="search-open-only mt-auto shrink-0 flex-col border-t border-line bg-card px-4 py-3">
+          <div className="search-open-only mt-auto shrink-0 flex-col border-t border-line bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <button type="submit" className="btn-primary h-12 w-full">
               {updateLabel}
             </button>
@@ -699,9 +707,9 @@ function BedTiles({ bed }: { bed: string }) {
         {bedFilterOptions.map((option) => (
           <label
             key={option}
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-line bg-card px-2 py-3 text-center text-xs font-medium text-pine transition has-[:checked]:border-pine has-[:checked]:bg-sand"
+            className="flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-xl border border-line bg-card px-1.5 py-3 text-center text-[0.7rem] leading-snug font-medium text-pine transition has-[:checked]:border-pine has-[:checked]:bg-sand sm:px-2 sm:text-xs"
           >
-            <BedGlyph kind={bedGlyphs[option]} className="h-10 w-[3.35rem] text-pine" />
+            <BedGlyph kind={bedGlyphs[option]} className="h-10 w-[3.35rem] shrink-0 text-pine" />
             <input
               type="radio"
               name="bed"
@@ -709,7 +717,7 @@ function BedTiles({ bed }: { bed: string }) {
               defaultChecked={bed === option}
               className="sr-only"
             />
-            <span>{option}</span>
+            <span className="max-w-full break-words hyphens-auto">{option}</span>
           </label>
         ))}
       </div>

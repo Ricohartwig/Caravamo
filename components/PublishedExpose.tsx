@@ -4,7 +4,8 @@ import { SavedCount } from "@/components/account/SavedCount";
 import { VehicleActions } from "@/components/account/VehicleActions";
 import { DealerOnListing } from "@/components/DealerOnListing";
 import { ListingFacts } from "@/components/ListingFacts";
-import { ListingFeatureTabs, buildFeatureTabs } from "@/components/ListingFeatureTabs";
+import { ListingFeatureTabs } from "@/components/ListingFeatureTabs";
+import { buildFeatureTabs } from "@/lib/listing-feature-tabs";
 import { ListingShare } from "@/components/ListingShare";
 import { ListingSidebar } from "@/components/ListingSidebar";
 import { ListingTechGrid } from "@/components/ListingTechGrid";
@@ -90,11 +91,11 @@ export function PublishedExpose({
 
       <header className="mt-5 motion-rise">
         <div className="flex flex-wrap items-start gap-3">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl lg:text-[2rem]">
+          <h1 className="min-w-0 flex-1 basis-full font-display text-2xl font-semibold tracking-tight break-words text-ink sm:basis-auto sm:text-3xl lg:text-[2rem]">
             {listing.title}
           </h1>
           {statusBadge ? (
-            <p className="mt-1 rounded-md bg-copper-dark px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.06em] text-foam uppercase">
+            <p className="mt-1 shrink-0 rounded-md bg-copper-dark px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.06em] text-foam uppercase">
               {statusBadge}
             </p>
           ) : null}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowRight, Compass, Star } from "lucide-react";
 import { LifestyleWizardLauncher } from "@/components/LifestyleWizard";
 import { bodyTypes } from "@/lib/listing-options";
@@ -113,13 +114,21 @@ export function SearchBox({ count }: { count: number | null }) {
 
   return (
     <div className="overflow-hidden rounded-[1.35rem] border border-line bg-card shadow-[0_22px_60px_rgba(15,26,22,0.14)]">
-      <div className="flex flex-wrap items-end gap-1 border-b border-line px-3 pt-2 sm:px-5">
+      <div className="flex items-end gap-1 overflow-x-auto border-b border-line px-3 pt-2 [scrollbar-width:none] sm:px-5 [&::-webkit-scrollbar]:hidden">
         <TabButton id="wohnmobil" label="Wohnmobile" pressed />
         <TabButton id="wohnwagen" label="Wohnwagen" />
-        <TabButton id="kasten" label="Kastenwagen & Campervans" />
+        <TabButton
+          id="kasten"
+          label={
+            <>
+              <span className="sm:hidden">Kastenwagen</span>
+              <span className="hidden sm:inline">Kastenwagen & Campervans</span>
+            </>
+          }
+        />
         <Link
           href="/inserieren"
-          className="mb-px ml-auto inline-flex h-11 items-center px-3 text-sm font-semibold text-muted transition hover:text-copper-dark"
+          className="mb-px ml-auto inline-flex h-11 shrink-0 items-center px-3 text-sm font-semibold text-muted transition hover:text-copper-dark"
         >
           Verkaufen
         </Link>
@@ -233,13 +242,21 @@ export function SearchBox({ count }: { count: number | null }) {
   );
 }
 
-function TabButton({ id, label, pressed = false }: { id: string; label: string; pressed?: boolean }) {
+function TabButton({
+  id,
+  label,
+  pressed = false,
+}: {
+  id: string;
+  label: ReactNode;
+  pressed?: boolean;
+}) {
   return (
     <button
       type="button"
       data-home-tab={id}
       aria-pressed={pressed ? "true" : "false"}
-      className={`home-tab relative -mb-px inline-flex h-11 items-center px-3 text-sm font-semibold text-muted transition hover:text-ink aria-[pressed=true]:text-copper-dark ${pressed ? "is-active" : ""}`}
+      className={`home-tab relative -mb-px inline-flex h-11 shrink-0 items-center px-3 text-sm font-semibold whitespace-nowrap text-muted transition hover:text-ink aria-[pressed=true]:text-copper-dark ${pressed ? "is-active" : ""}`}
     >
       {label}
     </button>
