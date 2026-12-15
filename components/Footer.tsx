@@ -19,10 +19,10 @@ const exploreLinks = [
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-white/10 bg-pine-deep text-foam">
-      <div className="page-shell grid gap-10 py-12 sm:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="page-shell grid gap-8 py-9 sm:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="font-display text-lg font-semibold tracking-tight">Caravamo</p>
-          <p className="mt-3 max-w-sm text-sm leading-7 text-foam/75">
+          <p className="mt-2 max-w-sm text-sm leading-6 text-foam/75">
             Der moderne Marktplatz für Wohnmobile, Wohnwagen, Dachzelte und Kabinen von Privat und Händlern.
           </p>
         </div>

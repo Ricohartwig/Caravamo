@@ -77,15 +77,15 @@ export default function HomePage() {
           <div className="hero-veil absolute inset-0" />
         </div>
 
-        <div className="page-shell relative pt-16 sm:pt-20 lg:pt-24">
-          <div className="max-w-3xl pb-10 sm:pb-14">
+        <div className="page-shell relative pt-8 sm:pt-11 lg:pt-12">
+          <div className="max-w-3xl pb-3 sm:pb-5">
             <p className="motion-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[0.7rem] font-semibold tracking-[0.16em] text-foam/95 uppercase backdrop-blur-sm">
               <span aria-hidden="true" className="text-copper">
                 ★
               </span>
               Caravamo · Deutschlands Camper-Markt
             </p>
-            <h1 className="motion-rise-delay font-display mt-5 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="motion-rise-delay font-display mt-2.5 text-[1.7rem] leading-tight font-semibold tracking-tight sm:mt-3 sm:text-4xl lg:text-5xl">
               Finde dein mobiles Zuhause.
             </h1>
             <Suspense fallback={<HeroCountFallback />}>
@@ -93,14 +93,14 @@ export default function HomePage() {
             </Suspense>
           </div>
 
-          <div className="motion-rise-late relative z-10 pb-8 sm:pb-10">
+          <div className="motion-rise-late relative z-10 pb-5 sm:pb-6">
             <Suspense fallback={<SearchBox count={null} />}>
               <HomeSearch />
             </Suspense>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-3 flex flex-wrap items-center gap-3">
               <LifestyleWizardLauncher
                 source="home_hero"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-foam backdrop-blur-sm transition hover:bg-white/20"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 text-sm font-semibold text-foam backdrop-blur-sm transition hover:bg-white/20"
               >
                 <Compass aria-hidden="true" className="size-4 text-copper" />
                 Hilfe bei der Suche
@@ -113,18 +113,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="suchhilfe" className="page-shell scroll-mt-24 py-14 sm:py-16">
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+      <section id="suchhilfe" className="page-shell scroll-mt-24 py-10 sm:py-12">
+        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
           <div>
             <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-copper-dark uppercase">Suchhilfe</p>
-            <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">
+            <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
               Nicht die Filterwüste – dein Bedarf.
             </h2>
-            <p className="mt-3 max-w-xl text-muted">
+            <p className="mt-2 max-w-xl text-muted">
               Sag uns, wer reist und wie du unterwegs bist. Wir bauen daraus Suchfilter – du kannst danach weiter
               verfeinern.
             </p>
-            <ul className="mt-5 flex flex-wrap gap-2">
+            <ul className="mt-4 flex flex-wrap gap-2">
               {namedLifestylePresets.map((preset) => (
                 <li key={preset.id}>
                   <Link
@@ -148,11 +148,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="page-shell pb-14 sm:pb-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="page-shell pb-10 sm:pb-12">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl font-semibold tracking-tight">Fahrzeuge nach Marke finden</h2>
-            <p className="mt-3 text-muted">
+            <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Fahrzeuge nach Marke finden</h2>
+            <p className="mt-2 text-muted">
               Challenger, Mini Freestyle und Mooveo zuerst – danach die wichtigsten Hersteller.
             </p>
           </div>
@@ -160,23 +160,23 @@ export default function HomePage() {
             Alle Marken →
           </Link>
         </div>
-        <div className="mt-8">
+        <div className="mt-5">
           <BrandGrid limit={12} />
         </div>
       </section>
 
       <section className="border-y border-line bg-mist/70">
-        <div className="page-shell py-14 sm:py-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="page-shell py-10 sm:py-12">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight">Nach Fahrzeugtyp stöbern</h2>
-              <p className="mt-3 text-muted">Starte mit dem Aufbau, der zu deiner Reise passt.</p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Nach Fahrzeugtyp stöbern</h2>
+              <p className="mt-2 text-muted">Starte mit dem Aufbau, der zu deiner Reise passt.</p>
             </div>
             <Link href="/suche?erweitert=1" className="text-sm font-semibold text-pine hover:underline">
               Alle Typen →
             </Link>
           </div>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => (
               <li key={category.href}>
                 <Link href={category.href} className="group relative block overflow-hidden rounded-[1.15rem]">
@@ -200,20 +200,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="page-shell py-14 sm:py-16">
-        <div className="flex items-end justify-between gap-4">
+      <section className="page-shell py-10 sm:py-12">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight">Ausgewählte Top-Deals</h2>
-            <p className="mt-2 text-muted">Frisch eingestellt und sofort verfügbar.</p>
+            <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Ausgewählte Top-Deals</h2>
+            <p className="mt-1.5 text-muted">Frisch eingestellt und sofort verfügbar.</p>
           </div>
           <Link href="/suche" className="hidden text-sm font-semibold text-pine hover:underline sm:inline">
             Alle ansehen →
           </Link>
         </div>
-        <Suspense fallback={<p className="mt-6 text-sm text-muted">Inserate werden geladen.</p>}>
+        <Suspense fallback={<p className="mt-5 text-sm text-muted">Inserate werden geladen.</p>}>
           <NewestListings />
         </Suspense>
-        <div className="mt-6 sm:hidden">
+        <div className="mt-5 sm:hidden">
           <Link href="/suche" className="btn-secondary w-full">
             Alle ansehen
           </Link>
@@ -221,31 +221,31 @@ export default function HomePage() {
       </section>
 
       <section className="border-y border-line bg-mist/70">
-        <div className="page-shell grid gap-4 py-12 sm:grid-cols-3">
+        <div className="page-shell grid gap-3 py-8 sm:grid-cols-3">
           {promises.map((item) => (
-            <article key={item.title} className="flex gap-3 rounded-[1.15rem] border border-line bg-card p-5">
+            <article key={item.title} className="flex gap-3 rounded-[1.15rem] border border-line bg-card p-4">
               <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-pine" />
               <div>
                 <h2 className="font-display text-base font-semibold tracking-tight">{item.title}</h2>
-                <p className="mt-1.5 text-sm leading-6 text-muted">{item.text}</p>
+                <p className="mt-1 text-sm leading-6 text-muted">{item.text}</p>
               </div>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="page-shell py-14 sm:py-16">
-        <div className="overflow-hidden rounded-[1.35rem] bg-pine-deep px-6 py-10 text-foam sm:px-10 sm:py-12">
-          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+      <section className="page-shell py-10 sm:py-12">
+        <div className="overflow-hidden rounded-[1.35rem] bg-pine-deep px-5 py-8 text-foam sm:px-8 sm:py-9">
+          <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <h2 className="font-display text-3xl font-semibold tracking-tight">
+              <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
                 Camper verkaufen. In wenigen Minuten online.
               </h2>
-              <p className="mt-3 max-w-2xl text-foam/80">
+              <p className="mt-2 max-w-2xl text-foam/80">
                 Lege ein Inserat an, lade Fotos hoch und erreiche Käufer in ganz Deutschland – privat oder als Händler.
               </p>
             </div>
-            <Link href="/inserieren" className="btn-primary h-12 px-5 text-base">
+            <Link href="/inserieren" className="btn-primary h-11 px-5 text-base">
               Jetzt inserieren
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
@@ -268,12 +268,12 @@ async function HeroCount() {
       ? `Über ${new Intl.NumberFormat("de-DE").format(count)} geprüfte Wohnmobile, Kastenwagen & Wohnwagen von Händlern & Privat.`
       : "Wohnmobile, Wohnwagen, Dachzelte und Kabinen von Privat und Händlern.";
 
-  return <p className="motion-rise-late mt-4 max-w-2xl text-base leading-7 text-foam/85 sm:text-lg">{label}</p>;
+  return <p className="motion-rise-late mt-2.5 max-w-2xl text-sm leading-6 text-foam/85 sm:text-base sm:leading-7">{label}</p>;
 }
 
 function HeroCountFallback() {
   return (
-    <p className="motion-rise-late mt-4 max-w-2xl text-base leading-7 text-foam/85 sm:text-lg">
+    <p className="motion-rise-late mt-2.5 max-w-2xl text-sm leading-6 text-foam/85 sm:text-base sm:leading-7">
       Wohnmobile, Wohnwagen, Dachzelte und Kabinen von Privat und Händlern.
     </p>
   );
@@ -295,7 +295,7 @@ async function NewestListings() {
   }
 
   return (
-    <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {offers.map((vehicle, index) => (
         <li key={vehicle.id}>
           <VehicleCard

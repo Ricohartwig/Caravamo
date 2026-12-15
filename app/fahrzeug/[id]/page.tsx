@@ -114,7 +114,7 @@ async function VehicleExpose({
 
 function VehicleFallback() {
   return (
-    <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted" role="status">
+    <p className="page-shell py-6 text-sm text-muted" role="status">
       Exposé wird geladen.
     </p>
   );

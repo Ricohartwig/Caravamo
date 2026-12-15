@@ -21,23 +21,23 @@ export function BrandGrid({ manufacturers, limit, featuredOnly = false }: BrandG
   );
 
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {entries.map((manufacturer) => (
         <li key={manufacturer.slug}>
           <Link
             href={manufacturerHref(manufacturer)}
-            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card transition duration-300 hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_12px_28px_rgba(15,26,22,0.08)]"
+            className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card transition duration-300 hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_12px_28px_rgba(15,26,22,0.08)]"
           >
-            <div className="relative aspect-[2/1] bg-mist/60 px-4 py-3">
+            <div className="relative aspect-[2/1] bg-mist/60 px-3 py-2.5">
               <Image
                 src={manufacturerLogoPath(manufacturer)}
                 alt={`${manufacturer.name} Logo`}
                 fill
                 sizes="(min-width: 1024px) 12vw, (min-width: 640px) 25vw, 45vw"
-                className="object-contain p-2 transition duration-300 group-hover:scale-[1.03]"
+                className="object-contain p-1.5 transition duration-300 group-hover:scale-[1.03]"
               />
             </div>
-            <div className="border-t border-line px-3 py-2.5">
+            <div className="border-t border-line px-2.5 py-2">
               <p className="truncate text-sm font-semibold text-ink">{manufacturer.name}</p>
               <p className="mt-0.5 truncate text-xs text-muted">{manufacturer.focus}</p>
             </div>

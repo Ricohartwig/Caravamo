@@ -134,16 +134,16 @@ export function SearchBox({ count }: { count: number | null }) {
         </Link>
       </div>
 
-      <form id="home-search" action="/suche" method="get" aria-label="Fahrzeugsuche" className="p-4 sm:p-5">
+      <form id="home-search" action="/suche" method="get" aria-label="Fahrzeugsuche" className="p-3.5 sm:p-4">
         <input id="home-type" type="hidden" name="type" defaultValue="Wohnmobil" />
         <input id="home-body" type="hidden" name="body" defaultValue="" />
         <input id="home-sleep" type="hidden" name="sleep_min" defaultValue="" />
         <input id="home-weight" type="hidden" name="weight_max" defaultValue="" />
 
-        <div className="grid gap-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:items-end">
+        <div className="grid gap-2.5 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:items-end">
           <label className="block text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
             Fahrzeugtyp
-            <select id="home-body-select" defaultValue="" className="field-control mt-1.5 h-12 py-2 text-sm">
+            <select id="home-body-select" defaultValue="" className="field-control mt-1 h-11 py-2 text-sm">
               <option value="">Alle Typen</option>
               {homeBodies.map((body) => (
                 <option key={body} value={body}>
@@ -160,13 +160,13 @@ export function SearchBox({ count }: { count: number | null }) {
               name="brand"
               list="marken-vorschlaege"
               placeholder="Alle Marken"
-              className="field-control mt-1.5 h-12 py-2 text-sm"
+              className="field-control mt-1 h-11 py-2 text-sm"
             />
           </label>
 
           <label htmlFor="home-price" className="block text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
             Preis bis
-            <select id="home-price" name="price_max" defaultValue="" className="field-control mt-1.5 h-12 py-2 text-sm">
+            <select id="home-price" name="price_max" defaultValue="" className="field-control mt-1 h-11 py-2 text-sm">
               <option value="">Beliebig</option>
               {priceOptions.map((price) => (
                 <option key={price} value={price}>
@@ -178,7 +178,7 @@ export function SearchBox({ count }: { count: number | null }) {
 
           <fieldset className="min-w-0">
             <legend className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">Schlafplätze</legend>
-            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+            <div className="mt-1 grid grid-cols-2 gap-1.5">
               <ToggleButton dataAttr="data-sleep" value="2" label="ab 2 Pers." />
               <ToggleButton dataAttr="data-sleep" value="4" label="ab 4 Pers." />
             </div>
@@ -188,7 +188,7 @@ export function SearchBox({ count }: { count: number | null }) {
             <legend className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
               Zul. Gesamtgewicht
             </legend>
-            <div className="mt-1.5 grid grid-cols-1 gap-1.5">
+            <div className="mt-1 grid grid-cols-1 gap-1.5">
               <ToggleButton dataAttr="data-weight" value={String(weightLimitKg)} label="bis 3,5 t" />
             </div>
           </fieldset>
@@ -199,17 +199,17 @@ export function SearchBox({ count }: { count: number | null }) {
               id="home-city"
               name="city"
               placeholder="z. B. Hamburg"
-              className="field-control mt-1.5 h-12 py-2 text-sm"
+              className="field-control mt-1 h-11 py-2 text-sm"
             />
           </label>
 
-          <button type="submit" className="btn-primary h-12 w-full gap-2 px-4 text-sm lg:min-w-[13.5rem]">
+          <button type="submit" className="btn-primary h-11 w-full gap-2 px-4 text-sm lg:min-w-[13rem]">
             <span className="truncate">{ctaLabel}</span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
           </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-2.5">
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
             <Star aria-hidden="true" className="size-3.5 text-copper" />
             Beliebte Suchen
@@ -278,7 +278,7 @@ function ToggleButton({
       type="button"
       {...props}
       aria-pressed="false"
-      className="inline-flex h-12 items-center justify-center rounded-[0.85rem] border border-line bg-mist px-2 text-center text-xs font-semibold text-ink transition hover:border-pine/40 hover:bg-card aria-[pressed=true]:border-copper aria-[pressed=true]:bg-[color-mix(in_srgb,var(--copper)_12%,white)] aria-[pressed=true]:text-copper-dark"
+      className="inline-flex h-11 items-center justify-center rounded-[0.85rem] border border-line bg-mist px-2 text-center text-xs font-semibold text-ink transition hover:border-pine/40 hover:bg-card aria-[pressed=true]:border-copper aria-[pressed=true]:bg-[color-mix(in_srgb,var(--copper)_12%,white)] aria-[pressed=true]:text-copper-dark"
     >
       {label}
     </button>

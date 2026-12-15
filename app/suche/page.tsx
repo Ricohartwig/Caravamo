@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Compass, LayoutGrid, List, X } from "lucide-react";
+import { Compass, LayoutGrid, List, X } from "lucide-react";
 import { saveSearch } from "@/actions/account";
 import { LifestyleWizardLauncher } from "@/components/LifestyleWizard";
 import { SearchShell } from "@/components/SearchFilters";
@@ -26,15 +26,15 @@ export const metadata: Metadata = {
 
 export default function SuchePage({ searchParams }: PageProps<"/suche">) {
   return (
-    <div className="page-shell py-8 sm:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="page-shell py-5 sm:py-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-3xl">
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Finde dein mobiles Zuhause.</h1>
-          <p className="mt-3 max-w-2xl text-muted">
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Finde dein mobiles Zuhause.</h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted sm:text-base">
             Verfeinere links nach Fahrzeugart, Marke, Preis und Ausstattung – rechts erscheinen passende Angebote.
           </p>
         </div>
-        <LifestyleWizardLauncher source="search_header" className="btn-secondary gap-2">
+        <LifestyleWizardLauncher source="search_header" className="btn-secondary h-10 gap-2">
           <Compass aria-hidden="true" className="size-4 text-copper" />
           Hilfe bei der Suche
         </LifestyleWizardLauncher>
@@ -71,19 +71,19 @@ async function SearchResults({
       resultCount={results.total}
     >
       <section aria-label="Suchergebnisse">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted">
-              <span className="font-display text-lg font-semibold text-ink">{formatOfferCount(results.total)}</span>
+              <span className="font-display text-base font-semibold text-ink sm:text-lg">{formatOfferCount(results.total)}</span>
               {pages > 1 ? ` · Seite ${Math.min(page, pages)} von ${pages}` : ""}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <SortForm filters={filters} sort={sort} />
-              <span className="hidden items-center gap-1 rounded-xl border border-line bg-card p-1 sm:inline-flex" aria-hidden="true">
-                <span className="inline-flex size-9 items-center justify-center rounded-lg bg-sand text-pine">
+              <span className="hidden items-center gap-1 rounded-xl border border-line bg-card p-0.5 sm:inline-flex" aria-hidden="true">
+                <span className="inline-flex size-8 items-center justify-center rounded-lg bg-sand text-pine">
                   <LayoutGrid className="size-4" />
                 </span>
-                <span className="inline-flex size-9 items-center justify-center rounded-lg text-muted">
+                <span className="inline-flex size-8 items-center justify-center rounded-lg text-muted">
                   <List className="size-4" />
                 </span>
               </span>
@@ -108,34 +108,18 @@ async function SearchResults({
               </li>
             </ul>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.1rem] border border-dashed border-pine/25 bg-sand/60 px-4 py-3">
-              <div>
-                <p className="text-sm font-semibold text-ink">Noch keine Filter gesetzt</p>
-                <p className="mt-0.5 text-sm text-muted">Starte mit dem Lifestyle-Wizard statt der Filterwüste.</p>
-              </div>
-              <LifestyleWizardLauncher source="search_empty_filters" className="btn-primary gap-2">
-                <Compass aria-hidden="true" className="size-4" />
-                Suchhilfe starten
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-pine/25 bg-sand/60 px-3 py-2">
+              <p className="text-sm text-muted">
+                <span className="font-semibold text-ink">Noch keine Filter gesetzt.</span> Starte mit dem Lifestyle-Wizard.
+              </p>
+              <LifestyleWizardLauncher source="search_empty_filters" className="btn-primary h-9 gap-1.5 px-3 text-xs">
+                <Compass aria-hidden="true" className="size-3.5" />
+                Suchhilfe
               </LifestyleWizardLauncher>
             </div>
           )}
 
-          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
-            <li className="inline-flex items-center gap-1.5">
-              <CheckCircle2 aria-hidden="true" className="size-4 text-pine" />
-              Gas- & Dichtigkeitsprüfung
-            </li>
-            <li className="inline-flex items-center gap-1.5">
-              <CheckCircle2 aria-hidden="true" className="size-4 text-pine" />
-              Händlergarantie
-            </li>
-            <li className="inline-flex items-center gap-1.5">
-              <CheckCircle2 aria-hidden="true" className="size-4 text-pine" />
-              Sofort reisebereit
-            </li>
-          </ul>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.1rem] border border-line bg-card/80 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card/80 px-3 py-2">
             <SaveSearchForm filters={filters} />
           </div>
         </div>
@@ -164,7 +148,7 @@ async function SearchResults({
             </Link>
           </div>
         ) : (
-          <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {results.offers.map((vehicle, index) => (
               <li key={vehicle.id}>
                 <VehicleCard
@@ -198,7 +182,7 @@ function SortForm({ filters, sort }: { filters: VehicleFilters; sort: OfferSort 
         name="sort"
         key={sort}
         defaultValue={sort}
-        className="field-control mt-0 h-11 py-2 text-sm"
+        className="field-control mt-0 h-10 py-1.5 text-sm"
       >
         {offerSorts.map((option) => (
           <option key={option.id} value={option.id}>
@@ -206,7 +190,7 @@ function SortForm({ filters, sort }: { filters: VehicleFilters; sort: OfferSort 
           </option>
         ))}
       </select>
-      <button type="submit" className="btn-secondary h-11">
+      <button type="submit" className="btn-secondary h-10">
         Anwenden
       </button>
       <script
@@ -282,9 +266,9 @@ function SaveSearchForm({ filters }: { filters: VehicleFilters }) {
         name="name"
         defaultValue={searchTitle(filters)}
         maxLength={80}
-        className="field-control mt-0 h-11 min-w-48 flex-1 py-2 text-sm"
+        className="field-control mt-0 h-10 min-w-48 flex-1 py-1.5 text-sm"
       />
-      <button type="submit" className="btn-secondary h-11 shrink-0">
+      <button type="submit" className="btn-secondary h-10 shrink-0">
         Suche speichern
       </button>
     </form>
