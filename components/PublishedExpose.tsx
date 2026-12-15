@@ -48,8 +48,8 @@ export function PublishedExpose({
   const path = `/fahrzeug/${listing.id}`;
 
   return (
-    <article className="page-shell py-5 sm:py-7">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <article className="page-shell py-4 sm:py-5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <nav aria-label="Brotkrumen" className="text-sm text-muted">
           <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <li>
@@ -89,20 +89,20 @@ export function PublishedExpose({
         </div>
       </div>
 
-      <header className="mt-5 motion-rise">
-        <div className="flex flex-wrap items-start gap-3">
-          <h1 className="min-w-0 flex-1 basis-full font-display text-2xl font-semibold tracking-tight break-words text-ink sm:basis-auto sm:text-3xl lg:text-[2rem]">
+      <header className="mt-3 motion-rise">
+        <div className="flex flex-wrap items-start gap-2">
+          <h1 className="min-w-0 flex-1 basis-full font-display text-xl font-semibold tracking-tight break-words text-ink sm:basis-auto sm:text-2xl lg:text-[1.75rem]">
             {listing.title}
           </h1>
           {statusBadge ? (
-            <p className="mt-1 shrink-0 rounded-md bg-copper-dark px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.06em] text-foam uppercase">
+            <p className="mt-0.5 shrink-0 rounded-md bg-copper-dark px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.06em] text-foam uppercase">
               {statusBadge}
             </p>
           ) : null}
         </div>
-        {subtitle ? <p className="mt-2 text-sm leading-6 text-muted sm:text-[0.95rem]">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1.5 text-sm leading-5 text-muted sm:text-[0.95rem] sm:leading-6">{subtitle}</p> : null}
         {badges.length > 0 ? (
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-2 flex flex-wrap gap-1.5">
             {badges.map((badge) => (
               <li
                 key={badge.label}
@@ -119,13 +119,13 @@ export function PublishedExpose({
           </ul>
         ) : null}
         {savedCount !== null ? (
-          <div className="mt-3">
+          <div className="mt-2">
             <SavedCount count={savedCount} />
           </div>
         ) : null}
       </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="contents">
           <div className="order-1 min-w-0 motion-rise-delay">
             {listing.imageUrls.length > 0 ? (
@@ -143,12 +143,12 @@ export function PublishedExpose({
             <ListingTechGrid values={listing.values} />
           </div>
 
-          <div className="order-4 min-w-0 grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <div className="order-4 min-w-0 grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <ListingFeatureTabs tabs={featureTabs} />
             {listing.description ? (
               <section className="min-w-0">
                 <h2 className="font-display text-lg font-semibold tracking-tight">Beschreibung des Anbieters</h2>
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[0.95rem] text-ink/90">
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[0.95rem] text-ink/90">
                   {listing.description}
                 </p>
               </section>
@@ -160,9 +160,9 @@ export function PublishedExpose({
           </div>
 
           {standort ? (
-            <section className="order-6 min-w-0 border-t border-line pt-6">
-              <h2 className="font-display text-lg font-semibold tracking-tight sm:text-xl">Standort</h2>
-              <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-ink sm:text-[0.95rem]">
+            <section className="order-6 min-w-0 border-t border-line pt-4">
+              <h2 className="font-display text-lg font-semibold tracking-tight">Standort</h2>
+              <p className="mt-2 flex items-start gap-2 text-sm leading-6 text-ink sm:text-[0.95rem]">
                 <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pine" strokeWidth={1.75} />
                 <span>{standort}</span>
               </p>

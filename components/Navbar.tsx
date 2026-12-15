@@ -33,7 +33,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-foam/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="page-shell relative flex h-[4.25rem] min-w-0 items-center gap-2 sm:gap-3">
+      <div className="page-shell relative flex h-14 min-w-0 items-center gap-2 sm:h-16 sm:gap-3">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5 font-display text-[1.05rem] font-semibold tracking-tight text-ink"

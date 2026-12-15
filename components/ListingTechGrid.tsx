@@ -30,11 +30,11 @@ export function ListingTechGrid({ values }: { values: Record<string, unknown> })
       </h2>
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
         {cells.map((cell) => (
-          <li key={cell.label} className="flex items-start gap-3 bg-card px-3.5 py-3.5 sm:px-4 sm:py-4">
-            <cell.Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-pine" strokeWidth={1.6} />
+          <li key={cell.label} className="flex items-start gap-2.5 bg-card px-3 py-2.5 sm:px-3.5 sm:py-3">
+            <cell.Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pine sm:size-5" strokeWidth={1.6} />
             <div className="min-w-0">
-              <p className="text-[0.7rem] font-medium tracking-wide text-muted uppercase">{cell.label}</p>
-              <p className="mt-0.5 truncate text-sm font-semibold text-ink sm:text-[0.95rem]">{cell.value}</p>
+              <p className="text-[0.65rem] font-medium tracking-wide text-muted uppercase">{cell.label}</p>
+              <p className="mt-0.5 truncate text-sm font-semibold text-ink">{cell.value}</p>
             </div>
           </li>
         ))}

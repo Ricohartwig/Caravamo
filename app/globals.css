@@ -142,7 +142,7 @@
     border: 1px solid var(--line);
     border-radius: 0.9rem;
     background: var(--mist);
-    padding: 0.75rem 0.85rem;
+    padding: 0.65rem 0.8rem;
     font-size: 1rem;
     color: var(--foreground);
     transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
@@ -174,11 +174,17 @@
   .page-shell {
     margin-inline: auto;
     width: 100%;
-    max-width: 80rem;
+    max-width: 88rem;
     padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
   }
 
   @media (min-width: 640px) {
+    .page-shell {
+      padding-inline: max(1.25rem, env(safe-area-inset-left, 0px)) max(1.25rem, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  @media (min-width: 1280px) {
     .page-shell {
       padding-inline: max(1.5rem, env(safe-area-inset-left, 0px)) max(1.5rem, env(safe-area-inset-right, 0px));
     }

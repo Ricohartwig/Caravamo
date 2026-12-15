@@ -39,9 +39,9 @@ export function ListingSidebar({
   const netHint = netFromGross(listing.price, listing.priceTax);
 
   return (
-    <aside className="min-w-0 space-y-4 lg:sticky lg:top-28">
-      <section className="rounded-xl border border-line bg-card p-4 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-5">
-        <p className="font-display text-3xl font-semibold tracking-tight break-words text-ink sm:text-4xl">
+    <aside className="min-w-0 space-y-3 lg:sticky lg:top-24">
+      <section className="rounded-xl border border-line bg-card p-3.5 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-4">
+        <p className="font-display text-2xl font-semibold tracking-tight break-words text-ink sm:text-3xl">
           {formatPrice(listing.price)}
         </p>
         <p className="mt-1.5 text-sm text-muted">
@@ -60,7 +60,7 @@ export function ListingSidebar({
         )}
       </section>
 
-      <section className="rounded-xl border border-line bg-card p-4 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-5">
+      <section className="rounded-xl border border-line bg-card p-3.5 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-semibold tracking-tight break-words">

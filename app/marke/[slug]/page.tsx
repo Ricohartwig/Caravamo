@@ -135,10 +135,10 @@ async function ManufacturerBody({
   const jsonLd = manufacturerJsonLd(manufacturer, offers, allTotal);
 
   return (
-    <article className="pb-16">
+    <article className="pb-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
-      <div className="page-shell pt-6 sm:pt-8">
+      <div className="page-shell pt-5 sm:pt-6">
         <nav aria-label="Brotkrumen" className="text-sm text-muted">
           <Link href="/" className="font-medium text-pine hover:underline">
             Startseite
@@ -151,22 +151,22 @@ async function ManufacturerBody({
           <span className="text-ink">{manufacturer.name}</span>
         </nav>
 
-        <header className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
+        <header className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
           <div className="flex flex-col justify-center">
-            <div className="relative mb-5 h-16 w-44 overflow-hidden rounded-2xl border border-line bg-card sm:h-20 sm:w-52">
+            <div className="relative mb-3 h-14 w-40 overflow-hidden rounded-xl border border-line bg-card sm:h-16 sm:w-48">
               <Image
                 src={manufacturerLogoPath(manufacturer)}
                 alt={`${manufacturer.name} Logo`}
                 fill
                 priority
                 sizes="208px"
-                className="object-contain p-3"
+                className="object-contain p-2.5"
               />
             </div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-[2.55rem] lg:leading-tight">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl lg:text-[2.15rem] lg:leading-tight">
               {content.headline}
             </h1>
-            <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-sm text-muted">
+            <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-muted">
               {content.usps.map((usp) => (
                 <li key={usp} className="flex items-center gap-2">
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-copper-dark" />
@@ -178,10 +178,10 @@ async function ManufacturerBody({
               {allTotal > 0 ? formatOfferCount(allTotal) : "Aktuell keine Inserate"}
             </li>
           </ul>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-muted">{content.history}</p>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-muted sm:text-base">{content.history}</p>
         </div>
 
-          <div className="relative min-h-[16rem] overflow-hidden rounded-[1.5rem] border border-line bg-pine-deep sm:min-h-[22rem]">
+          <div className="relative min-h-[13rem] overflow-hidden rounded-[1.25rem] border border-line bg-pine-deep sm:min-h-[18rem]">
             <Image
               src={hero}
               alt={`Lifestyle-Motiv zu ${manufacturer.name}`}
@@ -197,7 +197,7 @@ async function ManufacturerBody({
           </div>
         </header>
 
-        <dl className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <dl className="mt-5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           <InfoTile
             icon={<CalendarDays aria-hidden="true" className="size-4" />}
             label="Gründung"
@@ -220,18 +220,18 @@ async function ManufacturerBody({
           />
         </dl>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
           {website ? (
-            <a href={website} target="_blank" rel="noreferrer" className="btn-secondary w-full sm:w-auto">
+            <a href={website} target="_blank" rel="noreferrer" className="btn-secondary h-10 w-full sm:w-auto">
               Marken-Website besuchen
               <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
             </a>
           ) : null}
-          <Link href={`/haendler?q=${encodeURIComponent(manufacturer.name)}`} className="btn-primary w-full sm:w-auto">
+          <Link href={`/haendler?q=${encodeURIComponent(manufacturer.name)}`} className="btn-primary h-10 w-full sm:w-auto">
             Händlernetzwerk anzeigen
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
           </Link>
-          <Link href={allSearchLink} className="btn-secondary w-full sm:w-auto">
+          <Link href={allSearchLink} className="btn-secondary h-10 w-full sm:w-auto">
             <span className="truncate">Alle {manufacturer.name}-Inserate in der Suche</span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
           </Link>
@@ -239,12 +239,12 @@ async function ManufacturerBody({
       </div>
 
       {series.length > 0 ? (
-        <section className="page-shell mt-14">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Modellreihen im Überblick</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
+        <section className="page-shell mt-9">
+          <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Modellreihen im Überblick</h2>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted">
             Die wichtigsten Baureihen von {manufacturer.name} – ohne erfundene Preise, mit Fokus auf Aufbau und Nutzung.
           </p>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {series.map((entry) => (
               <li key={entry.name} className="overflow-hidden rounded-[1.25rem] border border-line bg-card">
                 <div className="relative aspect-[16/10] bg-mist">
@@ -270,12 +270,12 @@ async function ManufacturerBody({
           </ul>
         </section>
       ) : (
-        <section className="page-shell mt-14">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Schwerpunkte</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
+        <section className="page-shell mt-9">
+          <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Schwerpunkte</h2>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted">
             Typische Fahrzeugarten und Stärken von {manufacturer.name} – als Einstieg in die Suche.
           </p>
-          <ul className="mt-5 flex flex-wrap gap-2">
+          <ul className="mt-4 flex flex-wrap gap-2">
             {content.vehicleTypes.map((type) => (
               <li key={type}>
                 <Link
@@ -298,13 +298,13 @@ async function ManufacturerBody({
         </section>
       )}
 
-      <section className="page-shell mt-14">
+      <section className="page-shell mt-9">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-semibold tracking-tight">
+            <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
               Aktuelle {manufacturer.name}-Inserate auf Caravamo
             </h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-1.5 text-sm text-muted">
               {allTotal > 0
                 ? `${formatOfferCount(allTotal)} von ${manufacturer.name} – echte Bestandszahlen aus der Marktsuche.`
                 : `Sobald Händler oder Privatpersonen ein ${manufacturer.name}-Fahrzeug einstellen, erscheint es hier.`}
@@ -380,24 +380,24 @@ async function ManufacturerBody({
         />
       </section>
 
-      <section className="page-shell mt-14 border-t border-line pt-12">
-        <h2 className="font-display text-2xl font-semibold tracking-tight">Über {manufacturer.name}</h2>
-        <p className="mt-4 max-w-3xl text-base leading-8 text-muted">{content.seoBody}</p>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-[1.25rem] border border-line bg-card p-5">
-            <h3 className="font-display text-lg font-semibold">Bekannt für</h3>
-            <p className="mt-2 text-sm leading-7 text-muted">{manufacturer.knownFor}</p>
+      <section className="page-shell mt-9 border-t border-line pt-8">
+        <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Über {manufacturer.name}</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-muted sm:text-base">{content.seoBody}</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-xl border border-line bg-card p-4">
+            <h3 className="font-display text-base font-semibold">Bekannt für</h3>
+            <p className="mt-1.5 text-sm leading-6 text-muted">{manufacturer.knownFor}</p>
           </div>
-          <div className="rounded-[1.25rem] border border-line bg-card p-5">
-            <h3 className="font-display text-lg font-semibold">Stärken</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-7 text-muted">
+          <div className="rounded-xl border border-line bg-card p-4">
+            <h3 className="font-display text-base font-semibold">Stärken</h3>
+            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-6 text-muted">
               {manufacturer.strengths.map((strength) => (
                 <li key={strength}>{strength}</li>
               ))}
             </ul>
           </div>
         </div>
-        <p className="mt-6 text-sm text-muted">
+        <p className="mt-4 text-sm text-muted">
           Weiter stöbern:{" "}
           <Link href={searchHref(brandFilters(manufacturer))} className="font-semibold text-pine hover:underline">
             {manufacturer.name} in der Suche
@@ -413,14 +413,14 @@ async function ManufacturerBody({
         </p>
       </section>
 
-      <section className="page-shell mt-14">
+      <section className="page-shell mt-9">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Verwandte Marken</h2>
+          <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Verwandte Marken</h2>
           <Link href="/marken" className="text-sm font-semibold text-pine hover:underline">
             Alle Marken
           </Link>
         </div>
-        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
           {related.map((entry) => (
             <li key={entry.slug}>
               <Link
@@ -557,12 +557,12 @@ function PageLink({ href, current = false, children }: { href: string; current?:
 
 function InfoTile({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-[1.2rem] border border-line bg-card px-4 py-3.5">
+    <div className="rounded-xl border border-line bg-card px-3.5 py-3">
       <dt className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
         <span className="text-pine">{icon}</span>
         {label}
       </dt>
-      <dd className="mt-2 text-sm leading-6 text-ink">{value}</dd>
+      <dd className="mt-1.5 text-sm leading-5 text-ink">{value}</dd>
     </div>
   );
 }

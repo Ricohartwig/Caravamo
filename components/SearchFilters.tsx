@@ -81,11 +81,11 @@ const layoutStyle = `
 #filter-expand:checked ~ .search-layout .search-scroll {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 0.85rem;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 1rem 1rem 0.25rem;
+  padding: 0.85rem 0.85rem 0.25rem;
 }
 #filter-expand:checked ~ .search-layout .search-pair {
   display: grid;
@@ -106,14 +106,14 @@ const layoutStyle = `
 @media (min-width: 1024px) {
   #filter-expand:checked ~ .search-layout {
     display: grid;
-    grid-template-columns: 22.5rem minmax(0, 1fr);
+    grid-template-columns: 20.5rem minmax(0, 1fr);
     align-items: start;
-    column-gap: 1.5rem;
+    column-gap: 1.15rem;
   }
   #filter-expand:checked ~ .search-layout .search-form {
     position: sticky;
-    top: 5.5rem;
-    max-height: calc(100vh - 7rem);
+    top: 4.75rem;
+    max-height: calc(100vh - 5.75rem);
     border-radius: 1.15rem;
     box-shadow: 0 10px 30px rgba(15, 26, 22, 0.06);
   }
@@ -256,7 +256,7 @@ export function SearchShell({
       : `${new Intl.NumberFormat("de-DE").format(resultCount)} Treffer aktualisieren`;
 
   return (
-    <div className="mt-6">
+    <div className="mt-4">
       <style>{layoutStyle}</style>
       <input
         id="filter-expand"
@@ -628,7 +628,7 @@ function CategoryButtons({ value }: { value: string }) {
 
 function CategoryButton({ value, label, checked }: { value: string; label: string; checked: boolean }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-mist/50 px-3 py-3 text-sm font-semibold transition has-[:checked]:border-copper has-[:checked]:bg-[color-mix(in_srgb,var(--copper)_12%,white)] has-[:checked]:text-copper-dark">
+    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-mist/50 px-3 py-2.5 text-sm font-semibold transition has-[:checked]:border-copper has-[:checked]:bg-[color-mix(in_srgb,var(--copper)_12%,white)] has-[:checked]:text-copper-dark">
       <span>{label}</span>
       <input type="radio" name="type" value={value} defaultChecked={checked} className="size-4 accent-copper" />
     </label>

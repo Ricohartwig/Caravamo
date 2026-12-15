@@ -26,12 +26,12 @@ export function AuthForm({ mode, nextPath, notice }: AuthFormProps) {
   const isLogin = mode === "login";
 
   return (
-    <div className="mt-8 space-y-4">
+    <div className="mt-5 space-y-3.5">
       <form action={signInWithGoogle}>
         <input type="hidden" name="next" value={nextPath} />
         <button
           type="submit"
-          className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-sand"
+          className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-sand"
         >
           Mit Google anmelden
         </button>
@@ -39,7 +39,7 @@ export function AuthForm({ mode, nextPath, notice }: AuthFormProps) {
 
       <p className="text-center text-sm text-muted">oder mit E-Mail</p>
 
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="space-y-3.5">
         <input type="hidden" name="next" value={nextPath} />
         {isLogin ? null : (
           <>
@@ -125,7 +125,7 @@ export function AuthForm({ mode, nextPath, notice }: AuthFormProps) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-copper-dark px-4 text-sm font-semibold text-foam hover:bg-copper disabled:opacity-70"
+          className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-copper-dark px-4 text-sm font-semibold text-foam hover:bg-copper disabled:opacity-70"
         >
           {pending ? "Bitte warten" : isLogin ? "Anmelden" : "Konto anlegen"}
         </button>
