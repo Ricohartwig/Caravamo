@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Sparkles, Store } from "lucide-react";
+import { BrandGrid } from "@/components/BrandGrid";
 import { SearchBox } from "@/components/SearchBox";
 import { VehicleCard } from "@/components/VehicleCard";
 import { loadCardMarks, marksFor } from "@/lib/account";
@@ -128,6 +129,23 @@ export default function HomePage() {
               <p className="mt-2 text-sm leading-7 text-muted">{item.text}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="page-shell py-16 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl font-semibold tracking-tight">Fahrzeuge nach Marke finden</h2>
+            <p className="mt-3 text-muted">
+              Challenger, Mini Freestyle und Mooveo zuerst – danach die wichtigsten Hersteller.
+            </p>
+          </div>
+          <Link href="/marken" className="text-sm font-semibold text-pine hover:underline">
+            Alle Marken
+          </Link>
+        </div>
+        <div className="mt-8">
+          <BrandGrid limit={12} />
         </div>
       </section>
 

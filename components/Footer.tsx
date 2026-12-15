@@ -11,6 +11,7 @@ const exploreLinks = [
   { href: "/suche", label: "Alle Angebote" },
   { href: "/suche?type=Wohnmobil", label: "Wohnmobile" },
   { href: "/suche?type=Wohnwagen", label: "Wohnwagen" },
+  { href: "/marken", label: "Marken" },
   { href: "/haendler", label: "Händler finden" },
 ] as const;
 

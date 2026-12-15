@@ -39,6 +39,9 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               </MenuLink>
             ))}
           </NavMenu>
+          <Link href="/marken" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
+            Marken
+          </Link>
           <Link href="/haendler" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-ink">
             Händler finden
           </Link>
@@ -97,6 +100,11 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/marken" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
+                  Marken
+                </Link>
+              </li>
               <li>
                 <Link href="/haendler" className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-sand">
                   Händler finden
