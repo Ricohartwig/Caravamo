@@ -39,9 +39,9 @@ export function ListingSidebar({
   const netHint = netFromGross(listing.price, listing.priceTax);
 
   return (
-    <aside className="space-y-4 lg:sticky lg:top-28">
-      <section className="rounded-xl border border-line bg-card p-5 shadow-[0_1px_2px_rgba(15,26,22,0.04)]">
-        <p className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+    <aside className="min-w-0 space-y-4 lg:sticky lg:top-28">
+      <section className="rounded-xl border border-line bg-card p-4 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-5">
+        <p className="font-display text-3xl font-semibold tracking-tight break-words text-ink sm:text-4xl">
           {formatPrice(listing.price)}
         </p>
         <p className="mt-1.5 text-sm text-muted">
@@ -60,10 +60,10 @@ export function ListingSidebar({
         )}
       </section>
 
-      <section className="rounded-xl border border-line bg-card p-5 shadow-[0_1px_2px_rgba(15,26,22,0.04)]">
+      <section className="rounded-xl border border-line bg-card p-4 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-semibold tracking-tight">
+            <h2 className="font-display text-lg font-semibold tracking-tight break-words">
               {listing.sellerHref ? (
                 <Link href={listing.sellerHref} className="hover:underline">
                   {listing.sellerName}
@@ -149,7 +149,7 @@ export function ListingSidebar({
       </section>
 
       {offersFinance ? (
-        <section id="finanzierung" className="scroll-mt-28 rounded-xl border border-line bg-card p-5 shadow-[0_1px_2px_rgba(15,26,22,0.04)]">
+        <section id="finanzierung" className="scroll-mt-28 rounded-xl border border-line bg-card p-4 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-5">
           <h2 className="font-display text-lg font-semibold tracking-tight">Deine Wunschfinanzierung</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
             Ab ca. {financeHint.toLocaleString("de-DE")} € monatlich bei langer Laufzeit. Konditionen und Anzahlung

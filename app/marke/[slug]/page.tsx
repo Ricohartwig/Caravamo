@@ -220,20 +220,20 @@ async function ManufacturerBody({
           />
         </dl>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {website ? (
-            <a href={website} target="_blank" rel="noreferrer" className="btn-secondary">
+            <a href={website} target="_blank" rel="noreferrer" className="btn-secondary w-full sm:w-auto">
               Marken-Website besuchen
-              <ExternalLink aria-hidden="true" className="size-4" />
+              <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
             </a>
           ) : null}
-          <Link href={`/haendler?q=${encodeURIComponent(manufacturer.name)}`} className="btn-primary">
+          <Link href={`/haendler?q=${encodeURIComponent(manufacturer.name)}`} className="btn-primary w-full sm:w-auto">
             Händlernetzwerk anzeigen
-            <MapPin aria-hidden="true" className="size-4" />
+            <MapPin aria-hidden="true" className="size-4 shrink-0" />
           </Link>
-          <Link href={allSearchLink} className="btn-secondary">
-            Alle {manufacturer.name}-Inserate in der Suche
-            <ArrowRight aria-hidden="true" className="size-4" />
+          <Link href={allSearchLink} className="btn-secondary w-full sm:w-auto">
+            <span className="truncate">Alle {manufacturer.name}-Inserate in der Suche</span>
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
           </Link>
         </div>
       </div>

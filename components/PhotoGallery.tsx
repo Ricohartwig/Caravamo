@@ -24,10 +24,10 @@ export function PhotoGallery({
 
   return (
     <div id={rootId}>
-      <div className="relative lg:hidden">
+      <div className="relative min-w-0 max-w-full lg:hidden">
         <ul
           data-photo-strip
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-xl bg-sand [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex max-w-full snap-x snap-mandatory overflow-x-auto rounded-xl bg-sand [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {urls.map((url, index) => (
             <li key={`${url}-${index}`} className="w-full shrink-0 snap-center">
