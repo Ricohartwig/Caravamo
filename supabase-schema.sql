@@ -474,7 +474,9 @@ $$;
 revoke all on function public.bump_listing_view(uuid) from public;
 grant execute on function public.bump_listing_view(uuid) to anon, authenticated;
 
-create or replace function public.owner_listing_signals(listing_ids uuid[])
+drop function if exists public.owner_listing_signals(uuid[]);
+
+create or replace function public.owner_listing_signals(listing_ids uuid[], since timestamptz default null)
 returns table (vehicle_id uuid, inquiries bigint, saves bigint)
 language sql
 stable
@@ -482,15 +484,26 @@ security definer
 set search_path = ''
 as $$
   select v.id,
-    (select count(*) from public.inquiries i where i.vehicle_id = v.id and i.recipient_id = v.user_id),
-    (select count(*) from public.favorites f where f.vehicle_id = v.id)
+    (
+      select count(*)
+      from public.inquiries i
+      where i.vehicle_id = v.id
+        and i.recipient_id = v.user_id
+        and (since is null or i.created_at >= since)
+    ),
+    (
+      select count(*)
+      from public.favorites f
+      where f.vehicle_id = v.id
+        and (since is null or f.created_at >= since)
+    )
   from public.vehicles v
   where v.user_id = auth.uid()
     and v.id = any (listing_ids);
 $$;
 
-revoke all on function public.owner_listing_signals(uuid[]) from public;
-grant execute on function public.owner_listing_signals(uuid[]) to authenticated;
+revoke all on function public.owner_listing_signals(uuid[], timestamptz) from public;
+grant execute on function public.owner_listing_signals(uuid[], timestamptz) to authenticated;
 
 drop trigger if exists guard_vehicle_publication on public.vehicles;
 
