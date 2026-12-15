@@ -5,7 +5,6 @@ import { Check } from "lucide-react";
 import type { FeatureTab } from "@/lib/listing-feature-tabs";
 
 export type { FeatureTab };
-export { buildFeatureTabs } from "@/lib/listing-feature-tabs";
 
 export function ListingFeatureTabs({ tabs }: { tabs: FeatureTab[] }) {
   const groupId = useId();
