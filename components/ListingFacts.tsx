@@ -40,15 +40,15 @@ export function ListingFacts({ values }: { values: Record<string, unknown> }) {
   }
 
   return (
-    <div className="mt-8 space-y-6">
+    <div className="space-y-6">
       {sections.map((section) => (
-        <section key={section.title} className="rounded-[1.35rem] border border-line bg-card p-5 sm:p-6">
-          <h2 className="font-display text-xl font-semibold tracking-tight">{section.title}</h2>
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+        <section key={section.title} className="border-t border-line pt-6">
+          <h2 className="font-display text-lg font-semibold tracking-tight sm:text-xl">{section.title}</h2>
+          <dl className="mt-4 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
             {section.rows.map((row) => (
-              <div key={row.label} className="rounded-2xl bg-mist p-4">
-                <dt className="text-sm text-muted">{row.label}</dt>
-                <dd className="mt-1 font-medium">{row.value}</dd>
+              <div key={row.label} className="bg-card px-4 py-3.5">
+                <dt className="text-xs font-medium tracking-wide text-muted uppercase">{row.label}</dt>
+                <dd className="mt-1 text-sm font-semibold text-ink">{row.value}</dd>
               </div>
             ))}
           </dl>

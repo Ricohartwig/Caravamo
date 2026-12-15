@@ -7,6 +7,8 @@ const overlayButton =
   "inline-flex size-11 items-center justify-center rounded-full border border-line bg-card/95 text-ink shadow-sm hover:bg-sand";
 const stackButton =
   "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold hover:bg-sand";
+const utilityButton =
+  "inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink";
 
 export function VehicleActions({
   vehicleId,
@@ -15,8 +17,43 @@ export function VehicleActions({
 }: {
   vehicleId: string;
   marks: CardMarks;
-  variant?: "overlay" | "stack";
+  variant?: "overlay" | "stack" | "utility";
 }) {
+  if (variant === "utility") {
+    if (!marks.signedIn) {
+      return (
+        <Link
+          href={`/login?next=${encodeURIComponent(marks.returnTo)}`}
+          className={utilityButton}
+        >
+          <Heart aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+          Merken
+        </Link>
+      );
+    }
+
+    return (
+      <form action={toggleFavorite} className="inline">
+        <input type="hidden" name="vehicleId" value={vehicleId} />
+        <input type="hidden" name="saved" value={marks.saved ? "1" : "0"} />
+        <input type="hidden" name="returnTo" value={marks.returnTo} />
+        <button
+          type="submit"
+          className={`${utilityButton} ${marks.saved ? "text-copper-dark" : ""}`}
+          aria-pressed={marks.saved}
+        >
+          <Heart
+            aria-hidden="true"
+            className="size-3.5"
+            strokeWidth={1.75}
+            fill={marks.saved ? "currentColor" : "none"}
+          />
+          {marks.saved ? "Gemerkt" : "Merken"}
+        </button>
+      </form>
+    );
+  }
+
   if (!marks.signedIn) {
     const login = `/login?next=${encodeURIComponent(marks.returnTo)}`;
     return (
