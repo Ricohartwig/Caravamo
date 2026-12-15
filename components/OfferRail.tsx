@@ -13,16 +13,16 @@ export function OfferRail({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="mt-10">
+    <section id={id} className="mt-12">
       <div className="flex items-end justify-between gap-4">
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <h2 className="font-display text-2xl font-semibold tracking-tight">{title}</h2>
         <div className="flex items-center gap-2">
           {aside}
           <button
             type="button"
             data-rail="-1"
             aria-label="Vorherige Fahrzeuge"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-card hover:bg-sand"
+            className="inline-flex size-10 items-center justify-center rounded-xl border border-line bg-card hover:bg-sand"
           >
             <ChevronLeft aria-hidden="true" className="size-5" />
           </button>
@@ -30,13 +30,13 @@ export function OfferRail({
             type="button"
             data-rail="1"
             aria-label="Weitere Fahrzeuge"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-card hover:bg-sand"
+            className="inline-flex size-10 items-center justify-center rounded-xl border border-line bg-card hover:bg-sand"
           >
             <ChevronRight aria-hidden="true" className="size-5" />
           </button>
         </div>
       </div>
-      <ul data-rail-list className="mt-4 flex snap-x gap-4 overflow-x-auto scroll-smooth pb-2">
+      <ul data-rail-list className="mt-5 flex snap-x gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:thin]">
         {children}
       </ul>
       <script

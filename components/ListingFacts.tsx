@@ -42,11 +42,11 @@ export function ListingFacts({ values }: { values: Record<string, unknown> }) {
   return (
     <div className="mt-8 space-y-6">
       {sections.map((section) => (
-        <section key={section.title}>
-          <h2 className="text-lg font-semibold">{section.title}</h2>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+        <section key={section.title} className="rounded-[1.35rem] border border-line bg-card p-5 sm:p-6">
+          <h2 className="font-display text-xl font-semibold tracking-tight">{section.title}</h2>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
             {section.rows.map((row) => (
-              <div key={row.label} className="rounded-2xl border border-line bg-card p-4">
+              <div key={row.label} className="rounded-2xl bg-mist p-4">
                 <dt className="text-sm text-muted">{row.label}</dt>
                 <dd className="mt-1 font-medium">{row.value}</dd>
               </div>

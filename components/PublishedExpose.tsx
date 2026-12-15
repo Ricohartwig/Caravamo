@@ -42,7 +42,7 @@ export function PublishedExpose({
   const badge = exposeBadge(status, publishedUntil);
 
   return (
-    <article className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
+    <article className="page-shell py-8 sm:py-10">
       <p className="text-sm text-muted">
         <Link href="/suche" className="font-medium text-pine hover:underline">
           Zur Suche
@@ -50,18 +50,22 @@ export function PublishedExpose({
         <span aria-hidden="true"> · </span>
         {listing.brand} · {listing.type}
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{listing.title}</h1>
-        {badge ? <p className="rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-pine">{badge}</p> : null}
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-3xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{listing.title}</h1>
+            {badge ? <p className="chip chip-active">{badge}</p> : null}
+          </div>
+          <p className="font-display mt-3 text-3xl font-semibold tracking-tight text-ink">{price}</p>
+        </div>
+        <ListingShare title={listing.title} path={`/fahrzeug/${listing.id}`} />
       </div>
-      <p className="mt-3 text-2xl font-semibold tracking-tight">{price}</p>
-      <ListingShare title={listing.title} path={`/fahrzeug/${listing.id}`} />
       {savedCount !== null ? (
         <div className="mt-3">
           <SavedCount count={savedCount} />
         </div>
       ) : null}
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
           {listing.imageUrls.length > 0 ? (
             <PhotoGallery title={listing.title} urls={listing.imageUrls} galleryId={listing.id} />
@@ -69,9 +73,9 @@ export function PublishedExpose({
             <VehiclePlaceholder title={listing.title} type={listing.type} tone={0} label="Front" />
           )}
           {listing.description ? (
-            <section className="mt-6">
-              <h2 className="text-lg font-semibold">Beschreibung</h2>
-              <p className="mt-2 max-w-3xl whitespace-pre-wrap leading-7">{listing.description}</p>
+            <section className="mt-8 rounded-[1.35rem] border border-line bg-card p-5 sm:p-6">
+              <h2 className="font-display text-xl font-semibold tracking-tight">Beschreibung</h2>
+              <p className="mt-3 max-w-3xl whitespace-pre-wrap leading-7 text-[0.98rem]">{listing.description}</p>
             </section>
           ) : null}
           <ListingFacts values={listing.values} />

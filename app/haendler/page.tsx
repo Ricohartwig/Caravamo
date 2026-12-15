@@ -27,9 +27,9 @@ async function DealerDirectory({ searchParams }: { searchParams: PageProps<"/hae
   const dealers = (await listDealers()).filter((dealer) => matchesDealer(dealer, query));
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
-      <p className="text-sm font-medium text-copper-dark">Fachhändler</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Händler finden</h1>
+    <div className="page-shell py-8 sm:py-12">
+      <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Fachhändler</p>
+      <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Händler finden</h1>
       <p className="mt-3 max-w-2xl text-muted">
         Betrieb, Ort und Öffnungszeiten. Die Karte zeigt die Lage nach Postleitzahl.
       </p>
@@ -42,15 +42,12 @@ async function DealerDirectory({ searchParams }: { searchParams: PageProps<"/hae
           name="q"
           defaultValue={query}
           placeholder="Händlername oder Ort"
-          className="h-12 flex-1 rounded-xl border border-line bg-card px-3"
+          className="field-control mt-0 h-12 flex-1 py-2"
         />
-        <button type="submit" className="inline-flex h-12 items-center justify-center rounded-xl bg-pine px-5 text-sm font-semibold text-foam">
+        <button type="submit" className="btn-pine h-12 px-5">
           Suchen
         </button>
-        <Link
-          href="/registrieren"
-          className="inline-flex h-12 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold hover:bg-sand"
-        >
+        <Link href="/registrieren" className="btn-secondary h-12">
           Händler werden
         </Link>
       </form>

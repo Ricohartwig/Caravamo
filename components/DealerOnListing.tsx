@@ -11,8 +11,8 @@ export function DealerOnListing({ dealer }: { dealer: PublicDealer }) {
   const since = dealer.memberSince ? formatDay(dealer.memberSince) : "";
 
   return (
-    <section className="mt-10 rounded-2xl border border-line bg-card p-5 sm:p-6">
-      <h2 className="text-xl font-semibold tracking-tight">Über diesen Händler</h2>
+    <section className="mt-12 rounded-[1.35rem] border border-line bg-card p-5 shadow-[0_1px_2px_rgba(15,26,22,0.04)] sm:p-6">
+      <h2 className="font-display text-2xl font-semibold tracking-tight">Über diesen Händler</h2>
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div>
           <div className="flex items-start gap-4">

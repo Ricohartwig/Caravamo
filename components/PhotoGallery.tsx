@@ -25,7 +25,7 @@ export function PhotoGallery({
       <div className="relative">
         <ul
           data-photo-strip
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl bg-sand [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-[1.35rem] bg-sand [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {urls.map((url, index) => (
             <li key={`${url}-${index}`} className="w-full shrink-0 snap-center">

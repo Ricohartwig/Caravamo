@@ -32,13 +32,16 @@ async function LoginContent({
   const error = firstSearchParam(params.error);
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 py-12 sm:py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Login</h1>
+    <div className="page-shell max-w-lg py-12 sm:py-16">
+      <div className="rounded-[1.5rem] border border-line bg-card p-6 shadow-[0_12px_40px_rgba(15,26,22,0.06)] sm:p-8">
+      <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Konto</p>
+      <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight">Login</h1>
       <p className="mt-4 leading-7 text-muted">
         Melde dich mit Google oder mit E-Mail und Passwort an. Nur angemeldete
         Nutzer können ein Fahrzeug inserieren.
       </p>
       <AuthForm mode="login" nextPath={nextPath} notice={notices[error] ?? null} />
+      </div>
     </div>
   );
 }

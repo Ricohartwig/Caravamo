@@ -17,11 +17,14 @@ export const metadata: Metadata = {
 
 export default function SuchePage({ searchParams }: PageProps<"/suche">) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Fahrzeuge suchen</h1>
-      <p className="mt-2 max-w-2xl text-muted">
-        Zuerst Marke, Modell, Fahrzeugart und Preis. Weitere Filter klappen links auf, mit Zustand, Laufleistung, Maßen und Ausstattung.
-      </p>
+    <div className="page-shell py-8 sm:py-10">
+      <div className="max-w-3xl">
+        <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Fahrzeugsuche</p>
+        <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Finde dein mobiles Zuhause</h1>
+        <p className="mt-3 max-w-2xl text-muted">
+          Marke, Modell, Fahrzeugart und Preis zuerst. Weitere Filter klappen links auf – mit Zustand, Laufleistung, Maßen und Ausstattung.
+        </p>
+      </div>
       <Suspense fallback={<SearchFallback />}>
         <SearchResults searchParams={searchParams} />
       </Suspense>
@@ -48,39 +51,47 @@ async function SearchResults({
   return (
     <SearchShell key={searchHref(filters)} filters={filters} sort={sort} startOpen={wantsExpandedFilters(params.erweitert, filters)}>
       <section aria-label="Suchergebnisse">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-          <p className="text-sm font-medium text-muted">
-            {formatOfferCount(results.total)}
-            {active.length > 0 ? ` · ${active.join(" · ")}` : ""}
-            {pages > 1 ? ` · Seite ${Math.min(page, pages)} von ${pages}` : ""}
-          </p>
+        <div className="flex flex-col gap-4 rounded-[1.25rem] border border-line bg-card/80 p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div>
+            <p className="font-display text-lg font-semibold tracking-tight">{formatOfferCount(results.total)}</p>
+            <p className="mt-1 text-sm text-muted">
+              {active.length > 0 ? active.join(" · ") : "Alle aktuellen Angebote"}
+              {pages > 1 ? ` · Seite ${Math.min(page, pages)} von ${pages}` : ""}
+            </p>
+            {active.length > 0 ? (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {active.map((label) => (
+                  <li key={label} className="chip chip-active">
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <SortForm filters={filters} sort={sort} />
             <SaveSearchForm filters={filters} />
           </div>
         </div>
         {results.total === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-line bg-card px-6 py-12 text-center">
-            <h2 className="text-lg font-semibold">Keine Fahrzeuge für diese Auswahl</h2>
+          <div className="mt-5 rounded-[1.35rem] border border-dashed border-line bg-card px-6 py-12 text-center">
+            <h2 className="font-display text-lg font-semibold">Keine Fahrzeuge für diese Auswahl</h2>
             <p className="mt-2 text-sm text-muted">
               Zu diesen Filtern liegt kein Inserat vor. Setzen Sie die Filter zurück oder wählen Sie eine andere Kombination.
             </p>
-            <Link
-              href="/suche"
-              className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-pine px-4 text-sm font-semibold text-foam"
-            >
+            <Link href="/suche" className="btn-pine mt-5">
               Alle Angebote zeigen
             </Link>
           </div>
         ) : results.offers.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-line bg-card px-6 py-12 text-center">
-            <h2 className="text-lg font-semibold">Diese Seite gibt es nicht</h2>
-            <Link href={searchPageHref(filters, sort, 1)} className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-pine px-4 text-sm font-semibold text-foam">
+          <div className="mt-5 rounded-[1.35rem] border border-dashed border-line bg-card px-6 py-12 text-center">
+            <h2 className="font-display text-lg font-semibold">Diese Seite gibt es nicht</h2>
+            <Link href={searchPageHref(filters, sort, 1)} className="btn-pine mt-5">
               Zur ersten Seite
             </Link>
           </div>
         ) : (
-          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {results.offers.map((vehicle) => (
               <li key={vehicle.id}>
                 <VehicleCard vehicle={vehicle} marks={marksFor(vehicle.id, marks)} />
@@ -110,7 +121,7 @@ function SortForm({ filters, sort }: { filters: VehicleFilters; sort: OfferSort 
         name="sort"
         key={sort}
         defaultValue={sort}
-        className="h-11 rounded-xl border border-line bg-card px-3 text-sm"
+        className="field-control mt-0 h-11 py-2 text-sm"
       >
         {offerSorts.map((option) => (
           <option key={option.id} value={option.id}>
@@ -118,10 +129,7 @@ function SortForm({ filters, sort }: { filters: VehicleFilters; sort: OfferSort 
           </option>
         ))}
       </select>
-      <button
-        type="submit"
-        className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-sand"
-      >
+      <button type="submit" className="btn-secondary h-11">
         Anwenden
       </button>
       <script
@@ -195,12 +203,9 @@ function SaveSearchForm({ filters }: { filters: VehicleFilters }) {
         name="name"
         defaultValue={searchTitle(filters)}
         maxLength={80}
-        className="h-11 min-w-48 rounded-xl border border-line bg-card px-3 text-sm"
+        className="field-control mt-0 h-11 min-w-48 py-2 text-sm"
       />
-      <button
-        type="submit"
-        className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-sand"
-      >
+      <button type="submit" className="btn-secondary h-11">
         Suche speichern
       </button>
     </form>

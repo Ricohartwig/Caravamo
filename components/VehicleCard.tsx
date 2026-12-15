@@ -24,37 +24,48 @@ export function VehicleCard({ vehicle, marks, badge }: VehicleCardProps) {
   const href = `/fahrzeug/${vehicle.id}`;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[1.35rem] border border-line bg-card shadow-[0_1px_2px_rgba(15,26,22,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-pine/25 hover:shadow-[0_16px_40px_rgba(15,26,22,0.08)]">
       <div className="relative">
         {vehicle.imageUrl ? (
-          <Link href={href} className="relative block aspect-[16/10]">
-            <Image src={vehicle.imageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+          <Link href={href} className="relative block aspect-[16/10] overflow-hidden">
+            <Image
+              src={vehicle.imageUrl}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 33vw, 100vw"
+              className="object-cover transition duration-500 group-hover:scale-[1.03]"
+            />
           </Link>
         ) : (
-          <Link href={href} aria-label={vehicle.title} className="block">
+          <Link href={href} aria-label={vehicle.title} className="block overflow-hidden">
             <VehiclePlaceholder title={vehicle.title} type={vehicle.type} tone={0} label="Front" decorative />
           </Link>
         )}
+        <p className="absolute left-3 top-3 rounded-lg bg-foam/95 px-2.5 py-1 text-xs font-semibold text-ink backdrop-blur-sm">
+          {vehicle.type}
+        </p>
         {marks ? (
           <div className="absolute right-3 top-3 z-10">
             <VehicleActions vehicleId={vehicle.id} marks={marks} />
           </div>
         ) : null}
       </div>
-      <Link href={href} className="flex flex-1 flex-col p-4 hover:bg-sand/40">
-        <p className="text-xl font-semibold tracking-tight text-ink">{formatPrice(vehicle.price)}</p>
-        <h2 className="mt-1 text-base font-medium leading-6">{vehicle.title}</h2>
-        <p className="mt-3 flex items-center gap-2 text-sm text-muted">
-          <Calendar aria-hidden="true" className="size-4 shrink-0" />
-          Erstzulassung {vehicle.firstRegistration}
-        </p>
-        {vehicle.mileage !== null ? (
-          <p className="mt-1 flex items-center gap-2 text-sm text-muted">
-            <Gauge aria-hidden="true" className="size-4 shrink-0" />
-            {formatMileage(vehicle.mileage)}
-          </p>
-        ) : null}
-        {badge ? <p className="mt-3 text-sm font-medium text-pine">{badge}</p> : null}
+      <Link href={href} className="flex flex-1 flex-col p-4 sm:p-5">
+        <p className="font-display text-2xl font-semibold tracking-tight text-ink">{formatPrice(vehicle.price)}</p>
+        <h2 className="mt-1.5 line-clamp-2 text-base font-semibold leading-6 text-ink">{vehicle.title}</h2>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm text-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-mist px-2.5 py-1">
+            <Calendar aria-hidden="true" className="size-3.5 shrink-0" />
+            {vehicle.firstRegistration}
+          </span>
+          {vehicle.mileage !== null ? (
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-mist px-2.5 py-1">
+              <Gauge aria-hidden="true" className="size-3.5 shrink-0" />
+              {formatMileage(vehicle.mileage)}
+            </span>
+          ) : null}
+        </div>
+        {badge ? <p className="mt-3 text-sm font-semibold text-pine">{badge}</p> : null}
       </Link>
     </article>
   );

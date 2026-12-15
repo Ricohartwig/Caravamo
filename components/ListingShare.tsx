@@ -7,21 +7,12 @@ export function ListingShare({ title, path }: { title: string; path: string }) {
   const rootId = `teilen-${path.replace(/[^a-z0-9]+/gi, "-")}`;
 
   return (
-    <div id={rootId} className="mt-4 flex flex-wrap gap-2">
-      <a
-        href={whatsapp}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-card px-3 text-sm font-semibold hover:bg-sand"
-      >
+    <div id={rootId} className="flex flex-wrap gap-2">
+      <a href={whatsapp} target="_blank" rel="noreferrer" className="btn-secondary h-10">
         <MessageCircle aria-hidden="true" className="size-4 text-pine" />
         WhatsApp
       </a>
-      <button
-        type="button"
-        data-copy={url}
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-card px-3 text-sm font-semibold hover:bg-sand"
-      >
+      <button type="button" data-copy={url} className="btn-secondary h-10">
         <Link2 aria-hidden="true" className="size-4 text-pine" />
         <span data-copy-label>Link kopieren</span>
       </button>
