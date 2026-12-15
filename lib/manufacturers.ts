@@ -762,6 +762,28 @@ export function manufacturerHref(manufacturer: Manufacturer): string {
   return `/marke/${manufacturer.slug}`;
 }
 
+export function manufacturerWebsiteUrl(manufacturer: Manufacturer): string | null {
+  const domain = manufacturer.domain.trim().toLocaleLowerCase("de-DE");
+  if (!domain || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)) {
+    return null;
+  }
+  return `https://${domain}`;
+}
+
+export function relatedManufacturers(manufacturer: Manufacturer, limit = 6): Manufacturer[] {
+  const sameGroup = listManufacturers().filter(
+    (entry) => entry.slug !== manufacturer.slug && entry.group && entry.group === manufacturer.group,
+  );
+  if (sameGroup.length >= limit) {
+    return sameGroup.slice(0, limit);
+  }
+
+  const extras = listManufacturers().filter(
+    (entry) => entry.slug !== manufacturer.slug && !sameGroup.some((item) => item.slug === entry.slug),
+  );
+  return [...sameGroup, ...extras].slice(0, limit);
+}
+
 export function isManufacturerSlug(value: string): value is ManufacturerSlug {
   return manufacturers.some((entry) => entry.slug === value);
 }
