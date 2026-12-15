@@ -1,5 +1,5 @@
 import {
-  bedTypes,
+  bedFilterOptions,
   canonicalBodyType,
   categoryOfBody,
   climateOptions,
@@ -485,7 +485,7 @@ export function parseFilters(params: Partial<Record<string, SearchParamValue>>):
     air: flagParam(params.air),
     fuel: choiceParam(params.fuel, fuels),
     transmission: choiceParam(params.transmission, transmissions),
-    bed: choiceParam(params.bed, bedTypes),
+    bed: choiceParam(params.bed, bedFilterOptions),
     climate: choiceParam(params.climate, climateOptions),
     sleepMin: boundedInt(params.sleep_min, 1, 12),
     heater: flagParam(params.heater),

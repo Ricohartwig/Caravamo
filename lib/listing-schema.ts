@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  bedTypes,
+  allBedTypes,
   batteryTypes,
   brakeSystems,
   climateOptions,
@@ -148,7 +148,7 @@ export const listingFormSchema = z
     emission_sticker: optionalChoice(emissionStickers),
     drivetrain: optionalChoice(drivetrains),
     sleeping_places: optionalRange(0, 12, "Bitte die Schlafplätze eintragen."),
-    bed_types: choiceList(bedTypes),
+    bed_types: choiceList(allBedTypes),
     belted_seats: optionalRange(0, 12, "Bitte die Sitzplätze mit Gurt eintragen."),
     seating_group: optionalChoice(seatingGroups),
     battery_ah: optionalRange(0, 2_000, "Bitte die Kapazität in Ah eintragen."),
