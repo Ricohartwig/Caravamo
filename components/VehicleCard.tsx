@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Calendar, Gauge } from "lucide-react";
 import { VehicleActions } from "@/components/account/VehicleActions";
 import { VehiclePlaceholder } from "@/components/VehiclePlaceholder";
 import type { CardMarks } from "@/lib/account";
@@ -15,6 +14,7 @@ type VehicleCardProps = {
     firstRegistration: string;
     mileage: number | null;
     imageUrl?: string | null;
+    brand?: string;
   };
   marks?: CardMarks;
   badge?: string;
@@ -22,9 +22,15 @@ type VehicleCardProps = {
 
 export function VehicleCard({ vehicle, marks, badge }: VehicleCardProps) {
   const href = `/fahrzeug/${vehicle.id}`;
+  const financeHint = Math.max(99, Math.round(vehicle.price / 120));
+  const specs = [
+    vehicle.firstRegistration,
+    vehicle.mileage !== null ? formatMileage(vehicle.mileage) : null,
+    vehicle.type,
+  ].filter(Boolean);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[1.35rem] border border-line bg-card shadow-[0_1px_2px_rgba(15,26,22,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-pine/25 hover:shadow-[0_16px_40px_rgba(15,26,22,0.08)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[1.15rem] border border-line bg-card shadow-[0_1px_2px_rgba(15,26,22,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-pine/25 hover:shadow-[0_16px_40px_rgba(15,26,22,0.08)]">
       <div className="relative">
         {vehicle.imageUrl ? (
           <Link href={href} className="relative block aspect-[16/10] overflow-hidden">
@@ -41,9 +47,15 @@ export function VehicleCard({ vehicle, marks, badge }: VehicleCardProps) {
             <VehiclePlaceholder title={vehicle.title} type={vehicle.type} tone={0} label="Front" decorative />
           </Link>
         )}
-        <p className="absolute left-3 top-3 rounded-lg bg-foam/95 px-2.5 py-1 text-xs font-semibold text-ink backdrop-blur-sm">
-          {vehicle.type}
-        </p>
+        {badge ? (
+          <p className="absolute left-3 top-3 rounded-md bg-copper-dark px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.06em] text-foam uppercase shadow-sm">
+            {badge}
+          </p>
+        ) : (
+          <p className="absolute left-3 top-3 rounded-md bg-foam/95 px-2.5 py-1 text-xs font-semibold text-ink backdrop-blur-sm">
+            {vehicle.type}
+          </p>
+        )}
         {marks ? (
           <div className="absolute right-3 top-3 z-10">
             <VehicleActions vehicleId={vehicle.id} marks={marks} />
@@ -51,21 +63,17 @@ export function VehicleCard({ vehicle, marks, badge }: VehicleCardProps) {
         ) : null}
       </div>
       <Link href={href} className="flex flex-1 flex-col p-4 sm:p-5">
-        <p className="font-display text-2xl font-semibold tracking-tight text-ink">{formatPrice(vehicle.price)}</p>
-        <h2 className="mt-1.5 line-clamp-2 text-base font-semibold leading-6 text-ink">{vehicle.title}</h2>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm text-muted">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-mist px-2.5 py-1">
-            <Calendar aria-hidden="true" className="size-3.5 shrink-0" />
-            {vehicle.firstRegistration}
-          </span>
-          {vehicle.mileage !== null ? (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-mist px-2.5 py-1">
-              <Gauge aria-hidden="true" className="size-3.5 shrink-0" />
-              {formatMileage(vehicle.mileage)}
-            </span>
-          ) : null}
+        <h2 className="line-clamp-2 font-display text-base font-semibold leading-6 text-ink sm:text-[1.05rem]">
+          {vehicle.title}
+        </h2>
+        <p className="mt-2 text-sm text-muted">{specs.join(" · ")}</p>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          <div>
+            <p className="font-display text-2xl font-semibold tracking-tight text-ink">{formatPrice(vehicle.price)}</p>
+            <p className="mt-1 text-xs text-muted">Finanzierung ab {financeHint.toLocaleString("de-DE")} €/mtl.</p>
+          </div>
+          {vehicle.brand ? <p className="max-w-[40%] truncate text-right text-xs font-semibold text-pine">{vehicle.brand}</p> : null}
         </div>
-        {badge ? <p className="mt-3 text-sm font-semibold text-pine">{badge}</p> : null}
       </Link>
     </article>
   );

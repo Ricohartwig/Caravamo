@@ -26,7 +26,7 @@ export function BrandGrid({ manufacturers, limit, featuredOnly = false }: BrandG
         <li key={manufacturer.slug}>
           <Link
             href={manufacturerHref(manufacturer)}
-            className="group flex h-full flex-col overflow-hidden rounded-[1.1rem] border border-line bg-card transition duration-300 hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_12px_28px_rgba(15,26,22,0.08)]"
+            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card transition duration-300 hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_12px_28px_rgba(15,26,22,0.08)]"
           >
             <div className="relative aspect-[2/1] bg-mist/60 px-4 py-3">
               <Image
