@@ -1,16 +1,19 @@
 import Link from "next/link";
+import { ArrowLeft, Check } from "lucide-react";
 import { SavedCount } from "@/components/account/SavedCount";
+import { VehicleActions } from "@/components/account/VehicleActions";
 import { DealerOnListing } from "@/components/DealerOnListing";
 import { ListingFacts } from "@/components/ListingFacts";
+import { ListingFeatureTabs, buildFeatureTabs } from "@/components/ListingFeatureTabs";
 import { ListingShare } from "@/components/ListingShare";
+import { ListingSidebar } from "@/components/ListingSidebar";
+import { ListingTechGrid } from "@/components/ListingTechGrid";
 import { OfferRail } from "@/components/OfferRail";
 import { PhotoGallery } from "@/components/PhotoGallery";
-import { SellerContact } from "@/components/SellerContact";
 import { VehicleCard } from "@/components/VehicleCard";
 import { VehiclePlaceholder } from "@/components/VehiclePlaceholder";
 import { marksFor, type CardMarks } from "@/lib/account";
 import type { PublicDealer } from "@/lib/dealers";
-import { formatPrice } from "@/lib/format";
 import { isPublicListing } from "@/lib/listing-payment";
 import { listingStand } from "@/lib/listing-state";
 import type { OfferCard, PublishedListing } from "@/lib/published-listings";
@@ -34,65 +37,130 @@ export function PublishedExpose({
   similarOffers?: OfferCard[];
   library?: { signedIn: boolean; favorites: Set<string>; comparisons: Set<string>; returnTo: string } | null;
 }) {
-  const price = listing.priceTax
-    ? `${formatPrice(listing.price)} ${listing.priceTax}`
-    : formatPrice(listing.price);
   const status = typeof listing.values.status === "string" ? listing.values.status : "aktiv";
   const publishedUntil = typeof listing.values.published_until === "string" ? listing.values.published_until : null;
-  const badge = exposeBadge(status, publishedUntil);
+  const statusBadge = exposeBadge(status, publishedUntil);
+  const badges = listingBadges(listing, dealer);
+  const subtitle = specSubtitle(listing);
+  const featureTabs = buildFeatureTabs(listing.values);
+  const path = `/fahrzeug/${listing.id}`;
 
   return (
-    <article className="page-shell py-8 sm:py-10">
-      <p className="text-sm text-muted">
-        <Link href="/suche" className="font-medium text-pine hover:underline">
-          Zur Suche
-        </Link>
-        <span aria-hidden="true"> · </span>
-        {listing.brand} · {listing.type}
-      </p>
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-3xl">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{listing.title}</h1>
-            {badge ? <p className="chip chip-active">{badge}</p> : null}
-          </div>
-          <p className="font-display mt-3 text-3xl font-semibold tracking-tight text-ink">{price}</p>
+    <article className="page-shell py-5 sm:py-7">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <nav aria-label="Brotkrumen" className="text-sm text-muted">
+          <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <li>
+              <Link href="/" className="hover:text-ink hover:underline">
+                Startseite
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li>
+              <Link
+                href={`/suche?type=${encodeURIComponent(listing.type)}`}
+                className="hover:text-ink hover:underline"
+              >
+                {listing.type}
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li>
+              <Link
+                href={`/suche?brand=${encodeURIComponent(listing.brand)}`}
+                className="hover:text-ink hover:underline"
+              >
+                {listing.brand}
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li className="max-w-[14rem] truncate font-medium text-ink sm:max-w-xs">{listing.title}</li>
+          </ol>
+        </nav>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+          <Link href="/suche" className="inline-flex items-center gap-1.5 font-medium text-muted hover:text-ink">
+            <ArrowLeft aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+            Zurück zur Suche
+          </Link>
+          <ListingShare title={listing.title} path={path} variant="utility" />
+          <VehicleActions vehicleId={listing.id} marks={marks} variant="utility" />
         </div>
-        <ListingShare title={listing.title} path={`/fahrzeug/${listing.id}`} />
       </div>
-      {savedCount !== null ? (
-        <div className="mt-3">
-          <SavedCount count={savedCount} />
-        </div>
-      ) : null}
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div>
-          {listing.imageUrls.length > 0 ? (
-            <PhotoGallery title={listing.title} urls={listing.imageUrls} galleryId={listing.id} />
-          ) : (
-            <VehiclePlaceholder title={listing.title} type={listing.type} tone={0} label="Front" />
-          )}
-          {listing.description ? (
-            <section className="mt-8 rounded-[1.35rem] border border-line bg-card p-5 sm:p-6">
-              <h2 className="font-display text-xl font-semibold tracking-tight">Beschreibung</h2>
-              <p className="mt-3 max-w-3xl whitespace-pre-wrap leading-7 text-[0.98rem]">{listing.description}</p>
-            </section>
+
+      <header className="mt-5 motion-rise">
+        <div className="flex flex-wrap items-start gap-3">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl lg:text-[2rem]">
+            {listing.title}
+          </h1>
+          {statusBadge ? (
+            <p className="mt-1 rounded-md bg-copper-dark px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.06em] text-foam uppercase">
+              {statusBadge}
+            </p>
           ) : null}
-          <ListingFacts values={listing.values} />
         </div>
-        <SellerContact
-          sellerName={listing.sellerName}
-          sellerKind={listing.sellerKind}
-          sellerPlace={listing.sellerPlace}
-          sellerAbout={listing.sellerAbout}
-          sellerHref={listing.sellerHref}
-          sellerId={listing.sellerId}
-          vehicleId={listing.id}
-          viewerId={viewerId}
-          marks={marks}
-        />
+        {subtitle ? <p className="mt-2 text-sm leading-6 text-muted sm:text-[0.95rem]">{subtitle}</p> : null}
+        {badges.length > 0 ? (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {badges.map((badge) => (
+              <li
+                key={badge.label}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  badge.tone === "copper"
+                    ? "bg-copper-dark text-foam"
+                    : "border border-pine/20 bg-pine/10 text-pine"
+                }`}
+              >
+                {badge.tone === "pine" ? <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} /> : null}
+                {badge.label}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {savedCount !== null ? (
+          <div className="mt-3">
+            <SavedCount count={savedCount} />
+          </div>
+        ) : null}
+      </header>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="contents">
+          <div className="order-1 min-w-0 motion-rise-delay">
+            {listing.imageUrls.length > 0 ? (
+              <PhotoGallery title={listing.title} urls={listing.imageUrls} galleryId={listing.id} />
+            ) : (
+              <VehiclePlaceholder title={listing.title} type={listing.type} tone={0} label="Front" />
+            )}
+          </div>
+
+          <div className="order-2 lg:order-none lg:col-start-2 lg:row-span-4">
+            <ListingSidebar listing={listing} dealer={dealer} viewerId={viewerId} marks={marks} />
+          </div>
+
+          <div className="order-3 min-w-0">
+            <ListingTechGrid values={listing.values} />
+          </div>
+
+          <div className="order-4 min-w-0 grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <ListingFeatureTabs tabs={featureTabs} />
+            {listing.description ? (
+              <section className="min-w-0">
+                <h2 className="font-display text-lg font-semibold tracking-tight">Beschreibung des Anbieters</h2>
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[0.95rem] text-ink/90">
+                  {listing.description}
+                </p>
+              </section>
+            ) : null}
+          </div>
+
+          <div className="order-5 min-w-0">
+            <ListingFacts values={listing.values} />
+          </div>
+        </div>
       </div>
+
       {dealer ? <DealerOnListing dealer={dealer} /> : null}
+
       {otherOffers.length > 0 ? (
         <OfferRail
           id={`angebote-${listing.id}`}
@@ -112,13 +180,14 @@ export function PublishedExpose({
                 marks={
                   library
                     ? marksFor(offer.id, library)
-                    : { signedIn: false, saved: false, compared: false, returnTo: `/fahrzeug/${listing.id}` }
+                    : { signedIn: false, saved: false, compared: false, returnTo: path }
                 }
               />
             </li>
           ))}
         </OfferRail>
       ) : null}
+
       {similarOffers.length > 0 ? (
         <OfferRail id={`aehnlich-${listing.id}`} title="Ähnliche Fahrzeuge">
           {similarOffers.map((offer) => (
@@ -128,7 +197,7 @@ export function PublishedExpose({
                 marks={
                   library
                     ? marksFor(offer.id, library)
-                    : { signedIn: false, saved: false, compared: false, returnTo: `/fahrzeug/${listing.id}` }
+                    : { signedIn: false, saved: false, compared: false, returnTo: path }
                 }
               />
             </li>
@@ -141,7 +210,7 @@ export function PublishedExpose({
 
 function exposeBadge(status: string, publishedUntil: string | null): string | null {
   if (isPublicListing(status, publishedUntil)) {
-    return "Inserat aktiv";
+    return null;
   }
 
   const stand = listingStand(status, publishedUntil);
@@ -155,4 +224,50 @@ function exposeBadge(status: string, publishedUntil: string | null): string | nu
     return "Abgelaufen";
   }
   return "Entwurf";
+}
+
+function listingBadges(
+  listing: PublishedListing,
+  dealer: PublicDealer | null,
+): Array<{ label: string; tone: "copper" | "pine" }> {
+  const badges: Array<{ label: string; tone: "copper" | "pine" }> = [];
+  const condition = typeof listing.values.condition === "string" ? listing.values.condition : null;
+
+  if (condition === "Neu" || condition === "Vorführfahrzeug") {
+    badges.push({ label: condition.toUpperCase(), tone: "copper" });
+  }
+  if (listing.priceTax === "Brutto") {
+    badges.push({ label: "MwSt. ausweisbar", tone: "pine" });
+  }
+  if (listing.values.service_record === true) {
+    badges.push({ label: "Scheckheftgepflegt", tone: "pine" });
+  }
+  if (condition === "Gebraucht") {
+    badges.push({ label: condition, tone: "pine" });
+  }
+  if (dealer?.verified) {
+    badges.push({ label: "Händler verifiziert", tone: "pine" });
+  }
+  if (typeof listing.values.availability === "string" && listing.values.availability.trim()) {
+    badges.push({ label: listing.values.availability, tone: "pine" });
+  }
+
+  return badges.slice(0, 5);
+}
+
+function specSubtitle(listing: PublishedListing): string | null {
+  const values = listing.values;
+  const parts = [
+    typeof values.chassis === "string" ? values.chassis.trim() : null,
+    typeof values.body_type === "string" ? values.body_type.trim() : null,
+    typeof values.sleeping_places === "number" ? `${values.sleeping_places} Schlafplätze` : null,
+    typeof values.belted_seats === "number" ? `${values.belted_seats} Sitzplätze` : null,
+    typeof values.transmission === "string" ? values.transmission.trim() : null,
+    typeof values.fuel === "string" ? values.fuel.trim() : null,
+    typeof values.power_ps === "number" ? `${values.power_ps} PS` : null,
+    listing.type,
+  ].filter((part): part is string => Boolean(part && part.length > 0));
+
+  const unique = [...new Set(parts)];
+  return unique.length > 0 ? unique.join(" · ") : null;
 }
