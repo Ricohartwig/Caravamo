@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { BodyGlyph, type BodyGlyphKind } from "@/components/BodyGlyph";
 import { formatOfferCount } from "@/lib/format";
 import { conditions } from "@/lib/listing-options";
+import { listManufacturers } from "@/lib/manufacturers";
 
 const homeBodies: Array<{ href: string; label: string; glyph: BodyGlyphKind }> = [
   { href: "/suche?body=Teilintegriert", label: "Teilintegriert", glyph: "teil" },
@@ -92,8 +93,8 @@ export function SearchBox({ count }: { count: number | null }) {
           {count === null ? "Suchen" : formatOfferCount(count)}
         </button>
         <datalist id="marken-vorschlaege">
-          {["Challenger", "Fiat", "Hobby", "Knaus", "Weinsberg"].map((entry) => (
-            <option key={entry} value={entry} />
+          {listManufacturers().map((entry) => (
+            <option key={entry.slug} value={entry.name} />
           ))}
         </datalist>
         <script dangerouslySetInnerHTML={{ __html: homeScript }} />
