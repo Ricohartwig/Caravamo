@@ -76,7 +76,11 @@ async function OwnedListings({
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Meine Inserate</h1>
       <p className="mt-2 max-w-2xl text-muted">
-        Hier bearbeitest du den Preis, pausierst ein Inserat oder löschst es. Unter jedem Fahrzeug stehen die Aufrufe des Exposés und die Kontaktanfragen. Ein bezahltes Inserat kannst du pausieren und wieder online stellen. Die Laufzeit läuft dabei weiter.
+        Hier bearbeitest du den Preis, pausierst ein Inserat oder löschst es. Unter jedem Fahrzeug stehen Aufrufe, Merken und Kontaktanfragen. Summen und Top-Inserate findest du unter{" "}
+        <Link href="/dashboard/statistik" className="font-semibold text-pine hover:underline">
+          Statistik
+        </Link>
+        . Ein bezahltes Inserat kannst du pausieren und wieder online stellen. Die Laufzeit läuft dabei weiter.
       </p>
       {noticeKey && notices[noticeKey] ? (
         <p role="status" className="mt-4 rounded-2xl border border-line bg-sand px-4 py-3 text-sm">

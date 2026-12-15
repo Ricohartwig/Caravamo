@@ -64,6 +64,14 @@ async function Overview({
     listRecentViews(user.id),
   ]);
   const expiring = listingsExpiringWithin(vehicles);
+  const listingTotals = vehicles.reduce(
+    (sum, vehicle) => ({
+      views: sum.views + vehicle.viewCount,
+      saves: sum.saves + vehicle.saveCount,
+      inquiries: sum.inquiries + vehicle.inquiryCount,
+    }),
+    { views: 0, saves: 0, inquiries: 0 },
+  );
 
   const cards = [
     { href: "/dashboard/merkliste", label: "Meine gemerkten Fahrzeuge", value: counts.favorites, text: "Fahrzeuge, die du behalten willst" },
@@ -101,6 +109,33 @@ async function Overview({
             Händler-Pakete, Rechnungen und Kündigung
           </Link>
         </p>
+      ) : null}
+      {vehicles.length > 0 ? (
+        <section className="mt-6 rounded-2xl border border-line bg-card p-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Inserats-Statistik</h2>
+              <p className="mt-1 text-sm text-muted">Summe über alle eigenen Fahrzeuge.</p>
+            </div>
+            <Link href="/dashboard/statistik" className="text-sm font-semibold text-pine hover:underline">
+              Details
+            </Link>
+          </div>
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+            <div className="rounded-xl bg-sand px-3 py-2">
+              <dt className="text-muted">Aufrufe</dt>
+              <dd className="text-lg font-semibold tabular-nums">{formatStat(listingTotals.views)}</dd>
+            </div>
+            <div className="rounded-xl bg-sand px-3 py-2">
+              <dt className="text-muted">Gemerkt</dt>
+              <dd className="text-lg font-semibold tabular-nums">{formatStat(listingTotals.saves)}</dd>
+            </div>
+            <div className="rounded-xl bg-sand px-3 py-2">
+              <dt className="text-muted">Anfragen</dt>
+              <dd className="text-lg font-semibold tabular-nums">{formatStat(listingTotals.inquiries)}</dd>
+            </div>
+          </dl>
+        </section>
       ) : null}
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {cards.map((card) => (
@@ -192,4 +227,8 @@ async function Overview({
       </div>
     </div>
   );
+}
+
+function formatStat(count: number): string {
+  return new Intl.NumberFormat("de-DE").format(count);
 }
