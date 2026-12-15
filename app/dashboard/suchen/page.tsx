@@ -2,21 +2,23 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { deleteSearch, openSavedSearch, renameSearch } from "@/actions/account";
+import { deleteSearch, openSavedSearch, renameSearch, toggleSearchAlert } from "@/actions/account";
 import { currentUser, listSavedSearches } from "@/lib/account";
 import { searchTitle } from "@/lib/filters";
-import { formatOfferCount } from "@/lib/format";
+import { formatDay, formatOfferCount } from "@/lib/format";
 import { countOffers } from "@/lib/published-listings";
 
 export const metadata: Metadata = {
   title: "Gespeicherte Suchen",
-  description: "Filter merken und neue Treffer sehen.",
+  description: "Filter merken und per E-Mail über neue Treffer informiert werden.",
 };
 
 const notices: Record<string, string> = {
   voll: "Es sind schon 20 Suchen gespeichert. Lösche eine, bevor du eine neue anlegst.",
   fehler: "Die Suche konnte nicht gespeichert werden.",
   name: "Die Suche braucht einen Namen.",
+  "alarm-an": "E-Mail-Alarm ist aktiv. Ab jetzt melden wir neue Treffer und Preisrückgänge.",
+  "alarm-aus": "E-Mail-Alarm ist aus.",
 };
 
 export default function SuchenPage({
@@ -46,7 +48,7 @@ async function Searches({ searchParams }: { searchParams: Promise<{ hinweis?: st
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Gespeicherte Suchen</h1>
       <p className="mt-2 max-w-2xl text-muted">
-        Jede Suche merkt sich die Trefferzahl vom letzten Öffnen. Sind es mehr geworden, steht die Differenz dabei.
+        Speichere Filter und aktiviere den E-Mail-Alarm für neue Angebote und Preisrückgänge. Die Trefferzahl zeigt, was seit dem letzten Öffnen dazugekommen ist.
       </p>
       {noticeKey && notices[noticeKey] ? (
         <p role="status" className="mt-4 rounded-2xl border border-line bg-sand px-4 py-3 text-sm">
@@ -72,15 +74,31 @@ async function Searches({ searchParams }: { searchParams: Promise<{ hinweis?: st
                   {extra > 0 ? (
                     <p className="rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-pine">{extra} weitere Treffer</p>
                   ) : null}
+                  {search.alertEnabled ? (
+                    <p className="rounded-full bg-pine/10 px-2.5 py-1 text-xs font-medium text-pine">Alarm an</p>
+                  ) : null}
                 </div>
                 <p className="mt-1 text-sm text-muted">
                   {searchTitle(search.filters)} · {formatOfferCount(current)}
+                  {search.alertEnabled && search.lastNotifiedAt
+                    ? ` · zuletzt benachrichtigt ${formatDay(search.lastNotifiedAt)}`
+                    : ""}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <form action={openSavedSearch}>
                     <input type="hidden" name="id" value={search.id} />
                     <button type="submit" className="inline-flex h-11 items-center justify-center rounded-xl bg-pine px-4 text-sm font-semibold text-foam">
                       Treffer ansehen
+                    </button>
+                  </form>
+                  <form action={toggleSearchAlert}>
+                    <input type="hidden" name="id" value={search.id} />
+                    <input type="hidden" name="enabled" value={search.alertEnabled ? "0" : "1"} />
+                    <button
+                      type="submit"
+                      className="inline-flex h-11 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold hover:bg-sand"
+                    >
+                      {search.alertEnabled ? "Alarm aus" : "E-Mail-Alarm an"}
                     </button>
                   </form>
                   <form action={deleteSearch}>

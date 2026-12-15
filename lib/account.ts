@@ -65,6 +65,8 @@ export type SavedSearch = {
   href: string;
   createdAt: string;
   lastCount: number;
+  alertEnabled: boolean;
+  lastNotifiedAt: string | null;
 };
 
 export type InquiryPreview = {
@@ -320,7 +322,7 @@ export async function listSavedSearches(userId: string): Promise<SavedSearch[]> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("saved_searches")
-    .select("id, name, filters, last_count, created_at")
+    .select("id, name, filters, last_count, created_at, alert_enabled, last_notified_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(searchLimit);
@@ -343,6 +345,8 @@ export async function listSavedSearches(userId: string): Promise<SavedSearch[]> 
         href: searchHref(filters),
         createdAt: readString(row.created_at) ?? "",
         lastCount: readNumber(row.last_count) ?? 0,
+        alertEnabled: row.alert_enabled === true,
+        lastNotifiedAt: readString(row.last_notified_at),
       },
     ];
   });

@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { accountProfile, currentUser, searchLimit } from "@/lib/account";
 import { mailInquiry } from "@/lib/inquiry-mail";
 import { parseFilters, parseStoredFilters, searchHref, searchTitle } from "@/lib/filters";
-import { countOffers } from "@/lib/published-listings";
+import { countOffers, searchOfferPage } from "@/lib/published-listings";
+import { snapshotFromOffers } from "@/lib/search-alerts";
 import { isPublicListing } from "@/lib/listing-payment";
 import { isVehicleId } from "@/lib/owned-listings";
 import { parseProfile, profileRow } from "@/lib/profile";
@@ -177,6 +178,53 @@ export async function openSavedSearch(formData: FormData): Promise<void> {
   await supabase.from("saved_searches").update({ last_count: matches }).eq("id", id).eq("user_id", user.id);
   refreshAccount();
   redirect(searchHref(filters));
+}
+
+export async function toggleSearchAlert(formData: FormData): Promise<void> {
+  const user = await requireAccount("/dashboard/suchen");
+  const id = String(formData.get("id") ?? "");
+  const enabled = formData.get("enabled") === "1";
+  if (!isVehicleId(id)) {
+    redirect("/dashboard/suchen");
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("saved_searches")
+    .select("filters")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!data) {
+    redirect("/dashboard/suchen?hinweis=fehler");
+  }
+
+  if (!enabled) {
+    const { error } = await supabase
+      .from("saved_searches")
+      .update({ alert_enabled: false })
+      .eq("id", id)
+      .eq("user_id", user.id);
+    refreshAccount();
+    redirect(error ? "/dashboard/suchen?hinweis=fehler" : "/dashboard/suchen?hinweis=alarm-aus");
+  }
+
+  const filters = parseStoredFilters(data.filters);
+  const page = await searchOfferPage(filters, 1, "neueste", 80);
+  const { error } = await supabase
+    .from("saved_searches")
+    .update({
+      alert_enabled: true,
+      alert_new_offers: true,
+      alert_price_drops: true,
+      match_snapshot: snapshotFromOffers(page.offers),
+      last_count: page.total,
+    })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  refreshAccount();
+  redirect(error ? "/dashboard/suchen?hinweis=fehler" : "/dashboard/suchen?hinweis=alarm-an");
 }
 
 export async function sendInquiry(
