@@ -58,6 +58,7 @@ const serverEnvSchema = publicEnvSchema.extend({
   TURNSTILE_SECRET_KEY: optionalString,
   RESEND_API_KEY: optionalString,
   MAIL_FROM: optionalString,
+  CRON_SECRET: optionalString,
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -118,6 +119,7 @@ function parseServerEnv(): ServerEnv {
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     MAIL_FROM: process.env.MAIL_FROM,
+    CRON_SECRET: process.env.CRON_SECRET,
   });
 
   if (!parsed.success) {

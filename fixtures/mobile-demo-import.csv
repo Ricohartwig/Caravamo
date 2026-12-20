@@ -1,0 +1,6 @@
+interne_nummer;kategorie;marke;modell;titel;preis;erstzulassung;kilometer;leistung_kw;kraftstoff;getriebe;laenge;laenge_einheit;breite;hoehe;zgg;schlafplaetze;beschreibung;ausstattung;bilder
+WM-1001;Wohnmobil;Pössl;Roadcamp R540;Pössl Roadcamp R540 Import;54900;2024-03-01;12000;103;Diesel;Schaltgetriebe;541;cm;205;265;3500;2;Kompakter Kastenwagen;kastenwagen;wm-1001.jpg
+WM-1002;Wohnmobil;Adria;Twin 640 SLX;Adria Twin 640 SLX Import;68900;2023-06-01;18000;103;Benzin/Gasolina;Automatik;636;cm;205;270;3500;3;Teilintegriert mit Hubbett;teilintegriert;wm-1002.jpg
+WM-1003;Wohnmobil;Hymer;Free 540;Hymer Free 540 Import;72900;2022-04-01;24000;120;Diesel;Automatik;599;cm;214;280;3500;2;Familiengrundriss;kastenwagen;wm-1003.jpg
+WW-2001;Wohnwagen;Hobby;Excellent 495 UL;Hobby Excellent 495 UL Import;24900;2023-05-01;;; ;;744;cm;230;258;1500;4;Familienwohnwagen;wohnwagen;ww-2001.jpg
+WW-2002;Wohnwagen;Knaus;Deseo 400 TR;Knaus Deseo 400 TR Import;;2020-03-01;;0;Benzin/Gasolina;;744;mm;230;258;1300;2;Fehlerhafte Zeile mit 0 kW und 744 mm;;ww-2002.jpg

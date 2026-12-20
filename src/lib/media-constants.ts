@@ -44,6 +44,7 @@ export const ORGANIZATION_DOCUMENT_TYPES = [
   "kybc_hr",
   "kybc_gewerbe",
   "kybc_ubo",
+  "kybc_ust",
 ] as const;
 
 export const MEDIA_WRITE_ROLES = [

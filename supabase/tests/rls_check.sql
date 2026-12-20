@@ -171,5 +171,21 @@ begin
 
   reset role;
 
-  raise notice 'RLS-Checks a/b/c/d bestanden';
+  insert into public.listing_events (organization_id, vehicle_id, event_type)
+  select org_b, id, 'impression' from public.vehicles where organization_id = org_b limit 1;
+
+  perform set_config('request.jwt.claim.sub', user_a::text, true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  set local role authenticated;
+
+  select count(*) into seen
+  from public.listing_events
+  where organization_id = org_b;
+  if seen <> 0 then
+    raise exception 'RLS (e) fehlgeschlagen: Händler A sieht Listing-Events von Händler B';
+  end if;
+
+  reset role;
+
+  raise notice 'RLS-Checks a/b/c/d/e bestanden';
 end $$;
