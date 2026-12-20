@@ -34,6 +34,7 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_ENABLE_AI_PILOT: featureFlag,
   NEXT_PUBLIC_ENABLE_MAX_15_YEARS: featureFlag,
   NEXT_PUBLIC_MAINTENANCE_MODE: featureFlag,
+  NEXT_PUBLIC_ENABLE_TRADEIN: featureFlag,
 });
 
 const serverEnvSchema = publicEnvSchema.extend({
@@ -77,6 +78,7 @@ function readPublicEnvInput() {
     NEXT_PUBLIC_ENABLE_MAX_15_YEARS:
       process.env.NEXT_PUBLIC_ENABLE_MAX_15_YEARS,
     NEXT_PUBLIC_MAINTENANCE_MODE: process.env.NEXT_PUBLIC_MAINTENANCE_MODE,
+    NEXT_PUBLIC_ENABLE_TRADEIN: process.env.NEXT_PUBLIC_ENABLE_TRADEIN,
   };
 }
 

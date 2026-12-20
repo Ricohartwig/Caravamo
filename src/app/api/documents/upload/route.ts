@@ -11,7 +11,7 @@ import {
   requireOrganizationDocumentAccess,
   requireVehicleDocumentAccess,
 } from "@/lib/media-access";
-import { detectMagicBytes, isPdf } from "@/lib/media-validate";
+import { detectMagicBytes, isAllowedImage, isPdf } from "@/lib/media-validate";
 import { deletePrivateObject, putPrivateObject } from "@/lib/r2";
 
 function isVehicleDocType(
@@ -44,10 +44,14 @@ export async function POST(request: Request) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    if (!isPdf(detectMagicBytes(buffer))) {
+    const detected = detectMagicBytes(buffer);
+    const chatImage = scope === "chat" && isAllowedImage(detected);
+    if (!isPdf(detected) && !chatImage) {
       throw new HttpError(
         415,
-        "Nur PDF-Dateien sind im Dokumenten-Tresor erlaubt.",
+        scope === "chat"
+          ? "Im Chat sind PDF, JPEG, PNG und WebP erlaubt."
+          : "Nur PDF-Dateien sind im Dokumenten-Tresor erlaubt.",
       );
     }
 
@@ -137,11 +141,18 @@ export async function POST(request: Request) {
       await requireConversationAccess(supabase, conversationId, userId);
 
       const attachmentId = randomUUID();
-      const key = `chat/${conversationId}/${attachmentId}.pdf`;
+      const extension = chatImage
+        ? detected.type === "png"
+          ? "png"
+          : detected.type === "webp"
+            ? "webp"
+            : "jpg"
+        : "pdf";
+      const key = `chat/${conversationId}/${attachmentId}.${extension}`;
       await putPrivateObject({
         key,
         body: buffer,
-        contentType: "application/pdf",
+        contentType: chatImage ? detected.mime : "application/pdf",
       });
 
       const { data, error } = await supabase

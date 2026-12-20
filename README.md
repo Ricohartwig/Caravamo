@@ -69,6 +69,10 @@ npm test
 
 Die Upload-Oberfläche ist lokal unter `/dev/media` erreichbar. Migration `20261220210001_organization_documents_and_media_rls.sql` nach dem Stufe-2-Schema anwenden.
 
+## Stufe 7 — Auth und Mein Caravamo
+
+`/login`, `/registrieren`, `/passwort-vergessen` und `/auth/callback` setzen eine Sitzung nur bei bewusster Anmeldung. `/konto` bündelt Merkliste, Suchaufträge mit Double-Opt-In, Nachrichten, Termine, Garage und Datenschutz. Die Garage belegt Zuladung und Gespannprüfung auf der Fahrzeugseite vor.
+
 ## Stufe 6 — Fahrzeugdetail
 
 `/fahrzeug/[slug]` rendert alle zehn Module aus einem Datensatz. Verkaufte Fahrzeuge bleiben mit HTTP 200 erreichbar. `revalidateVehicle(slug)` aktualisiert die Seite gezielt.

@@ -16,6 +16,10 @@ declare
   org_b uuid := '00000000-0000-4000-8000-000000000102';
   user_a uuid := '00000000-0000-4000-8000-000000000001';
   user_b uuid := '00000000-0000-4000-8000-000000000002';
+  buyer_a uuid := '00000000-0000-4000-8000-000000000006';
+  buyer_b uuid := '00000000-0000-4000-8000-000000000010';
+  seen integer;
+  changed integer;
 begin
   -- (a) anon sieht keine draft-Fahrzeuge
   perform set_config('request.jwt.claim.sub', '', true);
@@ -116,5 +120,56 @@ begin
     raise exception 'RLS (c) fehlgeschlagen: audit_logs DELETE war möglich';
   end if;
 
-  raise notice 'RLS-Checks a/b/c bestanden';
+  -- (d) Käufer A sieht und ändert weder Merkliste, Garage noch Chat von Käufer B
+  perform set_config('request.jwt.claim.sub', buyer_a::text, true);
+    perform set_config('request.jwt.claim.role', 'authenticated', true);
+    perform set_config('request.jwt.claims', json_build_object('sub', buyer_a, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+
+    select count(*) into seen from public.saved_vehicles where user_id = buyer_b;
+    if seen <> 0 then
+      raise exception 'RLS (d) fehlgeschlagen: Käufer A sieht % Merklisten-Zeilen von Käufer B', seen;
+    end if;
+
+    update public.saved_vehicles set note = 'fremd' where user_id = buyer_b;
+    get diagnostics changed = row_count;
+    if changed <> 0 then
+      raise exception 'RLS (d) fehlgeschlagen: Käufer A hat die Merkliste von Käufer B geändert';
+    end if;
+
+    select count(*) into seen from public.user_garages where user_id = buyer_b;
+    if seen <> 0 then
+      raise exception 'RLS (d) fehlgeschlagen: Käufer A sieht die Garage von Käufer B';
+    end if;
+
+    update public.user_garages set name = 'fremd' where user_id = buyer_b;
+    get diagnostics changed = row_count;
+    if changed <> 0 then
+      raise exception 'RLS (d) fehlgeschlagen: Käufer A hat die Garage von Käufer B geändert';
+    end if;
+
+    select count(*) into seen from public.conversations where buyer_user_id = buyer_b;
+    if seen <> 0 then
+      raise exception 'RLS (d) fehlgeschlagen: Käufer A sieht Chat-Threads von Käufer B';
+    end if;
+
+    select count(*) into seen
+    from public.messages
+    where conversation_id = '00000000-0000-4000-8000-000000000712';
+    if seen <> 0 then
+      raise exception 'RLS (d) fehlgeschlagen: Käufer A liest Nachrichten von Käufer B';
+    end if;
+
+    begin
+      insert into public.messages (conversation_id, sender_user_id, body)
+      values ('00000000-0000-4000-8000-000000000712', buyer_a, 'unerlaubt');
+      raise exception 'RLS (d) fehlgeschlagen: Käufer A konnte in den Chat von Käufer B schreiben';
+    exception
+      when insufficient_privilege then null;
+      when check_violation then null;
+    end;
+
+  reset role;
+
+  raise notice 'RLS-Checks a/b/c/d bestanden';
 end $$;

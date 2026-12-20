@@ -225,6 +225,11 @@ export function PriceBox({
               JSON.stringify([...current, vehicleId]),
             );
           }
+          if (document.cookie.includes("-auth-token")) {
+            void import("@/app/actions/konto").then(({ syncLocalMerkliste }) =>
+              syncLocalMerkliste([vehicleId]),
+            );
+          }
         }}
       >
         Merken

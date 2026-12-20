@@ -52,6 +52,11 @@ export function SiteHeader() {
     () => readCount("caravamo.suchauftraege"),
     () => 0,
   );
+  const signedIn = useSyncExternalStore(
+    () => () => undefined,
+    () => document.cookie.includes("-auth-token"),
+    () => false,
+  );
   const drawerId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -142,10 +147,10 @@ export function SiteHeader() {
             Für Händler
           </Link>
           <Link
-            href="/login"
+            href={signedIn ? "/konto" : "/login"}
             className="bg-primary text-primary-foreground hidden h-11 items-center rounded-lg px-3 text-sm font-medium lg:inline-flex"
           >
-            Login / Mein Caravamo
+            {signedIn ? "Mein Caravamo" : "Login / Mein Caravamo"}
           </Link>
           <Button
             ref={menuButtonRef}

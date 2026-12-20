@@ -70,6 +70,7 @@ export type Database = {
           starts_at: string
           ends_at: string | null
           status: string
+          kind: string
           notes: string | null
           created_at: string
           updated_at: string
@@ -84,6 +85,7 @@ export type Database = {
           starts_at: string
           ends_at?: string | null
           status?: string
+          kind?: string
           notes?: string | null
           created_at?: string
           updated_at?: string
@@ -98,6 +100,7 @@ export type Database = {
           starts_at?: string
           ends_at?: string | null
           status?: string
+          kind?: string
           notes?: string | null
           created_at?: string
           updated_at?: string
@@ -609,6 +612,48 @@ export type Database = {
           applies_to?: string[]
           synonyms?: string[]
           dms_mapping?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      financing_scenarios: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          vehicle_id: string | null
+          price_cents: number | null
+          down_payment_cents: number | null
+          term_months: number | null
+          annual_rate_bps: number | null
+          monthly_rate_cents: number | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          vehicle_id?: string | null
+          price_cents?: number | null
+          down_payment_cents?: number | null
+          term_months?: number | null
+          annual_rate_bps?: number | null
+          monthly_rate_cents?: number | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          vehicle_id?: string | null
+          price_cents?: number | null
+          down_payment_cents?: number | null
+          term_months?: number | null
+          annual_rate_bps?: number | null
+          monthly_rate_cents?: number | null
           created_at?: string
           updated_at?: string
         }
@@ -1178,6 +1223,12 @@ export type Database = {
           target_luggage_kg: number | null
           gdpr_consents: Json
           newsletter_doi_at: string | null
+          phone: string | null
+          street: string | null
+          postal_code: string | null
+          city: string | null
+          notification_prefs: Json
+          deleted_at: string | null
           created_at: string
           updated_at: string
         }
@@ -1192,6 +1243,12 @@ export type Database = {
           target_luggage_kg?: number | null
           gdpr_consents?: Json
           newsletter_doi_at?: string | null
+          phone?: string | null
+          street?: string | null
+          postal_code?: string | null
+          city?: string | null
+          notification_prefs?: Json
+          deleted_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -1206,6 +1263,39 @@ export type Database = {
           target_luggage_kg?: number | null
           gdpr_consents?: Json
           newsletter_doi_at?: string | null
+          phone?: string | null
+          street?: string | null
+          postal_code?: string | null
+          city?: string | null
+          notification_prefs?: Json
+          deleted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      recently_viewed_vehicles: {
+        Row: {
+          id: string
+          user_id: string
+          vehicle_id: string
+          viewed_at: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          vehicle_id: string
+          viewed_at?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          vehicle_id?: string
+          viewed_at?: string
           created_at?: string
           updated_at?: string
         }
@@ -1362,6 +1452,8 @@ export type Database = {
           frequency: string | null
           channels: string[]
           last_notified_at: string | null
+          confirm_token: string | null
+          confirmed_at: string | null
           created_at: string
           updated_at: string
         }
@@ -1374,6 +1466,8 @@ export type Database = {
           frequency?: string | null
           channels?: string[]
           last_notified_at?: string | null
+          confirm_token?: string | null
+          confirmed_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -1386,6 +1480,8 @@ export type Database = {
           frequency?: string | null
           channels?: string[]
           last_notified_at?: string | null
+          confirm_token?: string | null
+          confirmed_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -1586,6 +1682,27 @@ export type Database = {
           features?: Json
           created_at?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      user_blocks: {
+        Row: {
+          id: string
+          blocker_id: string
+          blocked_user_id: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          blocker_id: string
+          blocked_user_id: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          blocker_id?: string
+          blocked_user_id?: string
+          created_at?: string
         }
         Relationships: []
       }

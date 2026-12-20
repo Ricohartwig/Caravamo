@@ -40,8 +40,10 @@ export function PayloadCheck({
   const [towTrain, setTowTrain] = useState(4200);
   const [garageName, setGarageName] = useState<string | null>(null);
 
+  const [licenseClasses, setLicenseClasses] = useState<string[]>([]);
+
   useEffect(() => {
-    if (category !== "caravan") return;
+    if (!document.cookie.includes("-auth-token")) return;
     void fetch("/api/garage")
       .then((response) => response.json())
       .then((payload: {
@@ -53,8 +55,18 @@ export function PayloadCheck({
           curb_weight_kg: number | null;
           gross_train_weight_kg: number | null;
         } | null;
+        profile: {
+          license_classes: string[];
+          household_adults: number | null;
+          household_kids: number | null;
+          target_luggage_kg: number | null;
+        } | null;
       }) => {
-        if (!payload.garage) return;
+        if (payload.profile?.household_adults != null) setAdults(payload.profile.household_adults);
+        if (payload.profile?.household_kids != null) setChildren(payload.profile.household_kids);
+        if (payload.profile?.target_luggage_kg != null) setLuggage(payload.profile.target_luggage_kg);
+        if (payload.profile?.license_classes) setLicenseClasses(payload.profile.license_classes);
+        if (category !== "caravan" || !payload.garage) return;
         setGarageName(payload.garage.name);
         if (payload.garage.tow_capacity_braked_kg != null) {
           setTowCapacity(payload.garage.tow_capacity_braked_kg);
@@ -137,6 +149,9 @@ export function PayloadCheck({
             Anhängelast {caravanMatch?.towOk ? "passt" : "reicht nicht"}, Stützlast {caravanMatch?.noseOk ? "passt" : "reicht nicht"}, Zuggewicht {caravanMatch?.trainOk ? "passt" : "reicht nicht"}.
           </p>
         </div>
+      ) : null}
+      {licenseClasses.length > 0 ? (
+        <p className="text-sm">Gespeicherte Führerscheinklassen: {licenseClasses.join(", ")}.</p>
       ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">
         {lights.map((item) => (

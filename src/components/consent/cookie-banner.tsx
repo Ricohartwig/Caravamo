@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "caravamo.consent";
@@ -45,6 +45,7 @@ export function readConsent(): ConsentState {
 export function writeConsent(next: ConsentState) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   window.dispatchEvent(new Event("caravamo-consent"));
+  window.dispatchEvent(new Event("caravamo-consent-saved"));
 }
 
 function getConsentSnapshot() {
@@ -64,10 +65,22 @@ export function CookieBanner() {
   );
   const consent = JSON.parse(snapshot) as ConsentState;
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [forceOpen, setForceOpen] = useState(false);
   const [maps, setMaps] = useState(false);
   const [marketing, setMarketing] = useState(false);
 
-  if (!consent.decided) {
+  useEffect(() => {
+    const open = () => setForceOpen(true);
+    const close = () => setForceOpen(false);
+    window.addEventListener("caravamo-consent-open", open);
+    window.addEventListener("caravamo-consent-saved", close);
+    return () => {
+      window.removeEventListener("caravamo-consent-open", open);
+      window.removeEventListener("caravamo-consent-saved", close);
+    };
+  }, []);
+
+  if (!consent.decided || forceOpen) {
     return (
       <div
         role="dialog"
