@@ -398,6 +398,45 @@ values
   ('00000000-0000-4000-8000-000000001001', 4190000, now() - interval '10 days')
 on conflict do nothing;
 
+-- Stufe 7: zweiter Käufer für RLS, Merkliste, Suchauftrag, Termin
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000010', 'authenticated', 'authenticated', 'buyer.b@caravamo.test', crypt('seed-password', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{}', now(), now())
+on conflict (id) do nothing;
+
+insert into public.profiles (id, display_name, license_classes, household_adults, household_kids, has_pet, target_luggage_kg, gdpr_consents)
+values ('00000000-0000-4000-8000-000000000010', 'buyer.b', array['B']::text[], 2, 0, false, 30, '{"necessary": true}'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.user_garages (id, user_id, name, tow_capacity_braked_kg, tow_capacity_unbraked_kg, max_weight_kg, curb_weight_kg, nose_weight_kg, gross_train_weight_kg)
+values ('00000000-0000-4000-8000-000000000051', '00000000-0000-4000-8000-000000000010', 'VW Golf', 1500, 700, 1900, 1400, 75, 3400)
+on conflict (id) do nothing;
+
+insert into public.saved_vehicles (id, user_id, vehicle_id, folder, note, stars)
+values
+  ('00000000-0000-4000-8000-000000000060', '00000000-0000-4000-8000-000000000006', '00000000-0000-4000-8000-000000001004', 'Favoriten', 'Adria im Blick', 5),
+  ('00000000-0000-4000-8000-000000000061', '00000000-0000-4000-8000-000000000010', '00000000-0000-4000-8000-000000001001', 'B', 'nur B', 2)
+on conflict (id) do nothing;
+
+insert into public.saved_searches (id, user_id, name, filters, frequency, channels, confirmed_at)
+values ('00000000-0000-4000-8000-000000000062', '00000000-0000-4000-8000-000000000006', 'Wohnwagen bis 1500 kg', '{"category":"caravan"}'::jsonb, 'taeglich', array['email']::text[], now())
+on conflict (id) do nothing;
+
+insert into public.leads (id, vehicle_id, organization_id, user_id, stage, channel, payload)
+values ('00000000-0000-4000-8000-000000000702', '00000000-0000-4000-8000-000000001003', '00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000010', 'new', 'form', '{"note":"Kontakt B"}'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.conversations (id, organization_id, vehicle_id, lead_id, buyer_user_id)
+values ('00000000-0000-4000-8000-000000000712', '00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000001003', '00000000-0000-4000-8000-000000000702', '00000000-0000-4000-8000-000000000010')
+on conflict (id) do nothing;
+
+insert into public.messages (id, conversation_id, sender_user_id, body)
+values ('00000000-0000-4000-8000-000000000713', '00000000-0000-4000-8000-000000000712', '00000000-0000-4000-8000-000000000010', 'Ist der Wagen noch da?')
+on conflict (id) do nothing;
+
+insert into public.appointments (id, organization_id, lead_id, vehicle_id, location_id, user_id, starts_at, ends_at, status, kind, notes)
+values ('00000000-0000-4000-8000-000000000720', '00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000700', '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000000200', '00000000-0000-4000-8000-000000000006', timestamptz '2026-12-22 10:00:00+01', timestamptz '2026-12-22 11:00:00+01', 'confirmed', 'viewing', 'Besichtigung Dresden')
+on conflict (id) do nothing;
+
 -- Sanity
 do $$
 begin

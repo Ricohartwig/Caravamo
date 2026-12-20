@@ -12,6 +12,7 @@ import { MediaStage } from "@/components/vdp/media-stage";
 import { OverviewTiles } from "@/components/vdp/overview-tiles";
 import { PayloadCheck } from "@/components/vdp/payload-check";
 import { PriceBox } from "@/components/vdp/price-box";
+import { RecentView } from "@/components/vdp/recent-view";
 import { formatEuroFromCents } from "@/lib/format";
 import { publicEnv } from "@/lib/env";
 import { getVehicleDetail } from "@/lib/vehicle-detail";
@@ -120,6 +121,7 @@ async function VehicleContent({ params }: PageProps) {
         />
       </div>
 
+      <RecentView vehicleId={vehicleId} />
       <OverviewTiles detail={detail} />
       <div className="mt-8">
         <PayloadCheck
