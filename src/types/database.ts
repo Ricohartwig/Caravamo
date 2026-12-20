@@ -743,6 +743,7 @@ export type Database = {
           sales_hours: Json
           workshop_hours: Json
           services: string[]
+          phone: string | null
           created_at: string
           updated_at: string
         }
@@ -760,6 +761,7 @@ export type Database = {
           sales_hours?: Json
           workshop_hours?: Json
           services?: string[]
+          phone?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -777,6 +779,7 @@ export type Database = {
           sales_hours?: Json
           workshop_hours?: Json
           services?: string[]
+          phone?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -1997,6 +2000,7 @@ export type Database = {
           damp_test_valid_until: string | null
           warranty_months: number | null
           registration_class: Database["public"]["Enums"]["registration_class"] | null
+          vin: string | null
           geo_point: unknown | null
           quality_score: number | null
           sold_at: string | null

@@ -52,6 +52,13 @@ values
   ('00000000-0000-4000-8000-000000000240', '00000000-0000-4000-8000-000000000105', 'Filiale Lensahn', 'OH-01', 'Bäderstraße 24', '23738', 'Lensahn', 'Schleswig-Holstein', 'DE', ST_SetSRID(ST_MakePoint(10.8833, 54.2167), 4326)::geography, '{"mo_fr":"09:00-18:00"}'::jsonb, '{"mo_fr":"08:00-17:00"}'::jsonb, array['verkauf','werkstatt','g607']::text[])
 on conflict (id) do nothing;
 
+update public.locations set phone = '0351 5550101' where id = '00000000-0000-4000-8000-000000000200';
+update public.locations set phone = '0341 5550102' where id = '00000000-0000-4000-8000-000000000201';
+update public.locations set phone = '040 5550103' where id = '00000000-0000-4000-8000-000000000210';
+update public.locations set phone = '089 5550104' where id = '00000000-0000-4000-8000-000000000220';
+update public.locations set phone = '0711 5550105' where id = '00000000-0000-4000-8000-000000000230';
+update public.locations set phone = '04363 5550106' where id = '00000000-0000-4000-8000-000000000240';
+
 insert into public.organization_members (id, organization_id, user_id, role, location_ids)
 values
   ('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000001', 'owner', array['00000000-0000-4000-8000-000000000200']::uuid[]),
@@ -382,6 +389,14 @@ on conflict (component) do nothing;
 update public.vehicles
 set discount_percent = round(((previous_price_cents - price_cents)::numeric / previous_price_cents::numeric) * 100, 2)
 where previous_price_cents is not null and price_cents is not null and previous_price_cents > price_cents;
+
+insert into public.price_history (vehicle_id, price_cents, recorded_at)
+values
+  ('00000000-0000-4000-8000-000000001004', 4990000, now() - interval '40 days'),
+  ('00000000-0000-4000-8000-000000001004', 4890000, now() - interval '20 days'),
+  ('00000000-0000-4000-8000-000000001001', 4290000, now() - interval '30 days'),
+  ('00000000-0000-4000-8000-000000001001', 4190000, now() - interval '10 days')
+on conflict do nothing;
 
 -- Sanity
 do $$

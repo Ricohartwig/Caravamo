@@ -69,6 +69,10 @@ npm test
 
 Die Upload-Oberfläche ist lokal unter `/dev/media` erreichbar. Migration `20261220210001_organization_documents_and_media_rls.sql` nach dem Stufe-2-Schema anwenden.
 
+## Stufe 6 — Fahrzeugdetail
+
+`/fahrzeug/[slug]` rendert alle zehn Module aus einem Datensatz. Verkaufte Fahrzeuge bleiben mit HTTP 200 erreichbar. `revalidateVehicle(slug)` aktualisiert die Seite gezielt.
+
 ## Stufe 5 — Suche und Facetten
 
 `/suche` liest Filter aus der URL, ruft `search_vehicles` ohne Auth-Session auf und trennt Wohnmobil- und Wohnwagen-Karten. Mehrfachfilter sind `noindex, follow`.
