@@ -55,3 +55,15 @@ npx supabase db push
 ```
 
 Seed-Daten sind für lokale/Dev-Datenbanken gedacht und gehören nicht ungeprüft auf Produktion.
+
+## Stufe 3 — R2-Medien und Dokumenten-Tresor
+
+Fahrzeugfotos laufen über den öffentlichen R2-Bucket und `NEXT_PUBLIC_R2_PUBLIC_CDN_URL`. Private PDFs liegen im privaten Bucket und sind nur über `/api/documents/[id]/download` mit 5-Minuten-URLs erreichbar.
+
+```bash
+npm test
+npx next typegen && npx tsc --noEmit
+npm run build
+```
+
+Die Upload-Oberfläche ist lokal unter `/dev/media` erreichbar. Migration `20261220210001_organization_documents.sql` nach dem Stufe-2-Schema anwenden.
