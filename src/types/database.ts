@@ -941,6 +941,39 @@ export type Database = {
         }
         Relationships: []
       }
+      organization_documents: {
+        Row: {
+          id: string
+          organization_id: string
+          doc_type: string
+          r2_private_key: string
+          label: string | null
+          valid_until: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          doc_type: string
+          r2_private_key: string
+          label?: string | null
+          valid_until?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          doc_type?: string
+          r2_private_key?: string
+          label?: string | null
+          valid_until?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       organization_members: {
         Row: {
           id: string
@@ -1918,6 +1951,10 @@ export type Database = {
       }
       is_platform_role: {
         Args: { allowed_roles: Database["public"]["Enums"]["platform_role"][] }
+        Returns: boolean
+      }
+      phash_used_elsewhere: {
+        Args: { p_hash: string; p_media_id?: string | null }
         Returns: boolean
       }
     }
