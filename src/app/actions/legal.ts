@@ -123,6 +123,11 @@ export async function submitDsaReport(
     };
   }
 
+  const slug = parsed.data.url?.match(/\/fahrzeug\/([^/?#]+)/)?.[1];
+  const vehicle = slug
+    ? await supabase.from("vehicles").select("id, organization_id").eq("slug", slug).maybeSingle()
+    : { data: null };
+
   const { error: reportError } = await supabase
     .from("moderation_reports")
     .insert({
@@ -131,11 +136,15 @@ export async function submitDsaReport(
         parsed.data.url ? `\nURL: ${parsed.data.url}` : ""
       }`,
       status: "open",
+      vehicle_id: vehicle.data?.id ?? null,
+      organization_id: vehicle.data?.organization_id ?? null,
     });
 
   const { error: ticketError } = await supabase.from("dsa_tickets").insert({
     article: "16",
     status: "open",
+    vehicle_id: vehicle.data?.id ?? null,
+    organization_id: vehicle.data?.organization_id ?? null,
     payload: {
       email: parsed.data.email,
       reason: parsed.data.reason,

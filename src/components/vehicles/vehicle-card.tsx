@@ -57,7 +57,7 @@ export function VehicleCard({ vehicle }: { vehicle: PublicVehicle }) {
       </div>
       <CardHeader>
         <CardTitle>
-          <Link href={`/suche?slug=${vehicle.slug ?? ""}`}>
+          <Link href={`/fahrzeug/${vehicle.slug ?? ""}`}>
             {vehicle.title}
           </Link>
         </CardTitle>

@@ -23,7 +23,9 @@ export function CaravanCard({
       <MiniGallery hit={hit} />
       <div className="space-y-3 p-4">
         <StatusBadges hit={hit} />
-        <h2 className="text-lg font-semibold">{hit.title}</h2>
+        <h2 className="text-lg font-semibold">
+          <a href={`/fahrzeug/${hit.slug}`}>{hit.title}</a>
+        </h2>
         <p className="text-muted-foreground text-sm tabular-nums" data-numeric>
           {caravanMetrics(hit).join(" · ")}
         </p>
