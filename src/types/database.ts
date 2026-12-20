@@ -1,5 +1,5 @@
 /**
- * Generiert aus dem lokalen Stufe-2-Schema.
+ * Generiert aus dem lokalen Stufe-2-Schema, ergänzt um organization_documents (Stufe 3).
  * Neu erzeugen nach Schema-Änderung:
  *   npx supabase gen types typescript --local --schema public > src/types/database.ts
  * oder ohne lokales Supabase-Projekt:
@@ -936,6 +936,36 @@ export type Database = {
           gsr2_flags?: Json
           garage_door_height_cm?: number | null
           garage_load_kg?: number | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      organization_documents: {
+        Row: {
+          id: string
+          organization_id: string
+          doc_type: string
+          r2_private_key: string
+          label: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          doc_type: string
+          r2_private_key: string
+          label?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          doc_type?: string
+          r2_private_key?: string
+          label?: string | null
           created_at?: string
           updated_at?: string
         }
