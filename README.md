@@ -69,6 +69,10 @@ npm test
 
 Die Upload-Oberfläche ist lokal unter `/dev/media` erreichbar. Migration `20261220210001_organization_documents_and_media_rls.sql` nach dem Stufe-2-Schema anwenden.
 
+## Stufe 9 — Stripe, E-Rechnung und Admin
+
+`tariff_plans` bleibt die Tarifquelle. Händler-Abos laufen über `/haendler-dashboard/abrechnung` mit SEPA als Vorzugsoption, Reverse-Charge für AT/CH/NL und Customer Portal. Boosts nutzen Stripe Checkout. Der Webhook `/api/webhooks/stripe` prüft die Signatur und ist über `stripe_webhook_events` idempotent. EN-16931-Dateien entstehen in `src/lib/einvoice/` und liegen im privaten R2-Archiv. `/admin` verlangt eine Plattformrolle und `aal2`.
+
 ## Stufe 8 — Händler-Dashboard und DMS-Import
 
 `/haendler-dashboard` ist für Organisationsmitglieder geschützt. Ohne Organisation erscheint das Onboarding mit `kybc_status = pending`. Bestand, CSV/ZIP-Import, Leads, Termine, Marketing, KYBC und Team liegen darunter. Der Parser steht in `src/lib/dms/mobile-csv-parser.ts`, die Testdatei in `fixtures/mobile-demo-import.csv`.
