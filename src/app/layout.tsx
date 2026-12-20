@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { CookieBanner } from "@/components/consent/cookie-banner";
 import { PilotSlot } from "@/components/layout/pilot-slot";
+import { RegisterServiceWorker } from "@/components/push/register-sw";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/skip-link";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <CookieBanner />
         <PilotSlot />
+        <RegisterServiceWorker />
       </body>
     </html>
   );

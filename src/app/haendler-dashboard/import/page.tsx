@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ImportPanel } from "@/components/dealer/import-panel";
 import { saveDmsFeed } from "@/app/actions/dealer";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ export default async function DealerImportPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-semibold">CSV- und ZIP-Import</h1>
       <ImportPanel />
-      <a className="underline" href="/haendler-dashboard/import/fehler">Fehlerbericht als CSV</a>
+      <Link className="underline" href="/haendler-dashboard/import/fehler">Fehlerbericht als CSV</Link>
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Phase-2-Feed</h2>
         <form action={saveDmsFeed} className="grid gap-2 sm:grid-cols-2">

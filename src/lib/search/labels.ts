@@ -41,6 +41,8 @@ const LABELS: Record<string, string> = {
   features: "Ausstattung",
   exclude: "Ausschluss",
   tempo100: "100 km/h",
+  heating: "Heizung",
+  drivetrain: "Antrieb",
 };
 
 const VALUES: Record<string, string> = {

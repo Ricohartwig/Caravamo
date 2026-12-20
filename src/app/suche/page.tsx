@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ListingBeacon } from "@/components/listing-beacon";
+import { NaturalSearch } from "@/components/search/natural-search";
 import { SearchExperience } from "@/components/search/search-experience";
 import { featureFlags } from "@/lib/feature-flags";
 import { runVehicleSearch } from "@/lib/search/query-builder";
@@ -48,6 +49,11 @@ async function SearchContent({
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
       <ListingBeacon vehicleIds={result.items.map((item) => item.id)} eventType="impression" />
+      {featureFlags.aiPilot ? (
+        <div className="mx-auto w-full max-w-6xl px-4 pt-6">
+          <NaturalSearch />
+        </div>
+      ) : null}
       <SearchExperience
         key={JSON.stringify(filters)}
         initialFilters={filters}

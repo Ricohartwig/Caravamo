@@ -1,5 +1,6 @@
 export const instant = false;
 
+import Link from "next/link";
 import { requestAccountDeletion, saveAccountSettings, startNewsletterDoi } from "@/app/actions/konto";
 import { CookieSettingsButton } from "@/components/konto/cookie-settings-button";
 import { GdprExportButton } from "@/components/konto/gdpr-export-button";
@@ -43,7 +44,7 @@ export default async function KontoSettingsPage() {
       </form>
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Passwort und MFA</h2>
-        <p className="text-sm"><a className="underline" href="/passwort-vergessen">Passwort zurücksetzen</a></p>
+        <p className="text-sm"><Link className="underline" href="/passwort-vergessen">Passwort zurücksetzen</Link></p>
         <MfaSetup />
       </section>
       <section className="space-y-2">

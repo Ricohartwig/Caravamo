@@ -1,44 +1,41 @@
 import type { VehicleDetail } from "@/lib/vehicle-detail";
+import { canonicalFromVehicleDetail } from "@/lib/listing/canonical";
 
 export function buildVehicleJsonLd(detail: VehicleDetail, pageUrl: string) {
+  const listing = canonicalFromVehicleDetail(detail);
   const vehicle = detail.vehicle;
-  const sold = vehicle.status === "sold";
-  const images = detail.media
-    .map((item) => item.fullUrl)
-    .filter((item): item is string => Boolean(item));
   const isCaravan = vehicle.category === "caravan";
+  const sold = listing?.sold ?? vehicle.status === "sold";
 
   const product = {
     "@context": "https://schema.org",
     "@type": isCaravan ? "Product" : "Car",
-    name: vehicle.title,
-    description: vehicle.description,
+    name: listing?.title ?? vehicle.title,
+    description: listing?.description ?? vehicle.description,
     sku: vehicle.slug,
-    brand: vehicle.make,
-    model: vehicle.model,
-    vehicleIdentificationNumber: vehicle.vin,
+    brand: listing?.brand ?? vehicle.make,
+    model: listing?.model ?? vehicle.model,
+    vehicleIdentificationNumber: listing?.vin ?? vehicle.vin,
     itemCondition:
-      vehicle.condition === "new"
+      (listing?.condition ?? vehicle.condition) === "new"
         ? "https://schema.org/NewCondition"
         : "https://schema.org/UsedCondition",
-    ...(isCaravan || detail.motorhome?.mileage_km == null
+    ...(isCaravan || listing?.mileageKm == null
       ? {}
       : {
           mileageFromOdometer: {
             "@type": "QuantitativeValue",
-            value: detail.motorhome.mileage_km,
+            value: listing.mileageKm,
             unitCode: "KMT",
           },
         }),
-    image: images,
+    image: listing?.images.length ? listing.images : detail.media.map((item) => item.fullUrl).filter(Boolean),
     offers: {
       "@type": "Offer",
       priceCurrency: "EUR",
-      price: vehicle.price_cents != null ? (vehicle.price_cents / 100).toFixed(2) : undefined,
-      availability: sold
-        ? "https://schema.org/SoldOut"
-        : "https://schema.org/InStock",
-      url: pageUrl,
+      price: listing?.priceCents != null ? (listing.priceCents / 100).toFixed(2) : undefined,
+      availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+      url: listing?.link ?? pageUrl,
       seller: detail.dealer
         ? {
             "@type": "AutoDealer",

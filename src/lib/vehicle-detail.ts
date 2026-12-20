@@ -15,6 +15,10 @@ export type VehicleMediaItem = {
   thumbUrl: string | null;
   fullUrl: string | null;
   floorplan: boolean;
+  widthPx: number | null;
+  heightPx: number | null;
+  gvaCompliant: boolean;
+  isPrimary: boolean;
 };
 
 export type VehicleDetail = {
@@ -42,6 +46,7 @@ export type VehicleDetail = {
     salesHours: unknown;
     workshopHours: unknown;
     services: string[];
+    storeCode: string | null;
     lat: number | null;
     lng: number | null;
   } | null;
@@ -115,7 +120,7 @@ export async function getVehicleDetail(slug: string): Promise<VehicleDetail | nu
       : Promise.resolve({ data: null }),
     supabase
       .from("vehicle_media")
-      .select("id, category_tag, alt_text, r2_key_thumb, r2_key_full, r2_key_card")
+      .select("id, category_tag, alt_text, r2_key_thumb, r2_key_full, r2_key_card, width_px, height_px, gva_compliant, is_primary")
       .eq("vehicle_id", vehicleId)
       .order("sort_order"),
     supabase
@@ -138,7 +143,7 @@ export async function getVehicleDetail(slug: string): Promise<VehicleDetail | nu
     vehicle.location_id
       ? supabase
           .from("locations")
-          .select("name, street, postal_code, city, phone, sales_hours, workshop_hours, services, geo_point")
+          .select("name, street, postal_code, city, phone, sales_hours, workshop_hours, services, store_code, geo_point")
           .eq("id", vehicle.location_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -216,6 +221,10 @@ export async function getVehicleDetail(slug: string): Promise<VehicleDetail | nu
       thumbUrl: mediaUrl(item.r2_key_thumb ?? item.r2_key_card),
       fullUrl: mediaUrl(item.r2_key_full ?? item.r2_key_card),
       floorplan: categoryFromTag(item.category_tag, item.alt_text) === "grundriss",
+      widthPx: item.width_px,
+      heightPx: item.height_px,
+      gvaCompliant: item.gva_compliant,
+      isPrimary: item.is_primary,
     })),
     features,
     priceHistory: (historyResult.data ?? []).map((row) => ({
@@ -247,6 +256,7 @@ export async function getVehicleDetail(slug: string): Promise<VehicleDetail | nu
           salesHours: locationResult.data.sales_hours,
           workshopHours: locationResult.data.workshop_hours,
           services: locationResult.data.services,
+          storeCode: locationResult.data.store_code,
           lat: null,
           lng: null,
         }

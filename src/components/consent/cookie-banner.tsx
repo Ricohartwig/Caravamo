@@ -133,7 +133,7 @@ export function CookieBanner() {
                 })
               }
             >
-              Alle ablehnen
+              Ablehnen
             </Button>
             <Button
               type="button"
@@ -156,7 +156,7 @@ export function CookieBanner() {
                 })
               }
             >
-              Alle akzeptieren
+              Akzeptieren
             </Button>
           </div>
           {settingsOpen ? (
