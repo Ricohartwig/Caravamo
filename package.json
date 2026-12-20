@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:local": "bash scripts/apply-migrations-local.sh",
+    "test:rls": "bash scripts/test-rls.sh"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

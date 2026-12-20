@@ -42,5 +42,16 @@ jobs:
       - name: Playwright E2E (Platzhalter)
         run: echo "Playwright-E2E folgt in einer späteren Stufe."
 
-      - name: RLS-Tests (Platzhalter)
-        run: echo "RLS-Tests folgen, sobald supabase/migrations Tabellen enthält."
+      - name: RLS-Tests
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-16 postgresql-16-postgis-3 postgresql-16-pgvector postgresql-contrib
+          sudo pg_ctlcluster 16 main start
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "create database caravamo_stufe2;"
+          sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -f supabase/tests/local_auth_bootstrap.sql
+          for migration in supabase/migrations/*.sql; do
+            sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -c "grant usage on schema extensions to public;" -c "grant execute on all functions in schema extensions to public;"
+          sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -f supabase/seed.sql
+          sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -f supabase/tests/rls_check.sql
