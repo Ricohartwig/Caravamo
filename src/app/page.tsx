@@ -33,9 +33,14 @@ export default function HomePage() {
         </p>
         <div className="flex flex-wrap gap-3">
           {showDesignSystem ? (
-            <Button asChild variant="cta" size="lg">
-              <Link href="/dev/design-system">Design-System öffnen</Link>
-            </Button>
+            <>
+              <Button asChild variant="cta" size="lg">
+                <Link href="/dev/design-system">Design-System öffnen</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href="/dev/media">Medien-Upload öffnen</Link>
+              </Button>
+            </>
           ) : null}
           <Button asChild variant="outline" size="lg">
             <a href="#status">Projektstatus</a>

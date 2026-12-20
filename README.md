@@ -55,3 +55,14 @@ npx supabase db push
 ```
 
 Seed-Daten sind für lokale/Dev-Datenbanken gedacht und gehören nicht ungeprüft auf Produktion.
+
+## Stufe 3 — R2-Medien und Dokumenten-Tresor
+
+- Öffentliche Fahrzeugfotos liegen im R2-Public-Bucket und werden über `NEXT_PUBLIC_R2_PUBLIC_CDN_URL` ausgeliefert.
+- Private PDFs (G 607, KYBC, Chat, E-Rechnungen) liegen im R2-Private-Bucket und sind nur über 5-Minuten-URLs nach Session- und RLS-Prüfung erreichbar.
+- Upload-Routen: `/api/media/upload`, `/api/documents/upload`, Löschen über `/api/media/[id]`.
+- Interne UI: `/dev/media` (gleiche Sichtbarkeit wie das Design-System).
+
+```bash
+npm test
+```
