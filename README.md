@@ -69,6 +69,10 @@ npm test
 
 Die Upload-Oberfläche ist lokal unter `/dev/media` erreichbar. Migration `20261220210001_organization_documents_and_media_rls.sql` nach dem Stufe-2-Schema anwenden.
 
+## Stufe 8 — Händler-Dashboard und DMS-Import
+
+`/haendler-dashboard` ist für Organisationsmitglieder geschützt. Ohne Organisation erscheint das Onboarding mit `kybc_status = pending`. Bestand, CSV/ZIP-Import, Leads, Termine, Marketing, KYBC und Team liegen darunter. Der Parser steht in `src/lib/dms/mobile-csv-parser.ts`, die Testdatei in `fixtures/mobile-demo-import.csv`.
+
 ## Stufe 7 — Auth und Mein Caravamo
 
 `/login`, `/registrieren`, `/passwort-vergessen` und `/auth/callback` setzen eine Sitzung nur bei bewusster Anmeldung. `/konto` bündelt Merkliste, Suchaufträge mit Double-Opt-In, Nachrichten, Termine, Garage und Datenschutz. Die Garage belegt Zuladung und Gespannprüfung auf der Fahrzeugseite vor.

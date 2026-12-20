@@ -24,6 +24,26 @@ export function vehicleStatusLabel(status: string | null): string {
   return "Nicht mehr gelistet";
 }
 
+export function dealerVehicleStatusLabel(status: string | null): string {
+  if (status === "draft") return "Entwurf";
+  if (status === "pending") return "In Prüfung";
+  if (status === "active") return "Aktiv";
+  if (status === "reserved") return "Reserviert";
+  if (status === "sold") return "Verkauft";
+  if (status === "archived") return "Archiviert";
+  return "Unbekannt";
+}
+
+export function orgRoleLabel(role: string | null): string {
+  if (role === "owner") return "Inhaber";
+  if (role === "location_manager") return "Filialleitung";
+  if (role === "sales") return "Verkauf";
+  if (role === "inventory") return "Bestand";
+  if (role === "accounting") return "Buchhaltung";
+  if (role === "viewer") return "Lesen";
+  return "Mitglied";
+}
+
 export function appointmentKindLabel(kind: string | null): string {
   if (kind === "test_drive") return "Probefahrt";
   if (kind === "video") return "Live-Video-Walkaround";

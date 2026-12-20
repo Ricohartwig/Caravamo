@@ -95,6 +95,25 @@ export async function submitVehicleLead(
     return { ok: false, message: "Die Anfrage konnte nicht gespeichert werden." };
   }
 
+  await supabase.rpc("record_listing_event", {
+    p_vehicle_id: parsed.data.vehicleId,
+    p_event_type: "lead",
+  });
+
+  const { data: organization } = await supabase
+    .from("organizations")
+    .select("crm_settings")
+    .eq("id", parsed.data.organizationId)
+    .maybeSingle();
+  const autoresponder =
+    organization?.crm_settings && typeof organization.crm_settings === "object" && "autoresponder" in organization.crm_settings
+      ? String((organization.crm_settings as { autoresponder?: string }).autoresponder ?? "")
+      : "";
+  const hour = new Date().getHours();
+  if (autoresponder && (hour < 9 || hour >= 18)) {
+    return { ok: true, message: autoresponder };
+  }
+
   if (parsed.data.channel === "phone" && vehicle.location_id) {
     const { data: location } = await supabase
       .from("locations")

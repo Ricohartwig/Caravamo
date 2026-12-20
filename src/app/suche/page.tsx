@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ListingBeacon } from "@/components/listing-beacon";
 import { SearchExperience } from "@/components/search/search-experience";
 import { featureFlags } from "@/lib/feature-flags";
 import { runVehicleSearch } from "@/lib/search/query-builder";
@@ -46,6 +47,7 @@ async function SearchContent({
   const result = await runVehicleSearch(filters);
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+      <ListingBeacon vehicleIds={result.items.map((item) => item.id)} eventType="impression" />
       <SearchExperience
         key={JSON.stringify(filters)}
         initialFilters={filters}

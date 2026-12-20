@@ -326,6 +326,33 @@ export type Database = {
         }
         Relationships: []
       }
+      dealer_api_keys: {
+        Row: {
+          id: string
+          organization_id: string
+          name: string
+          key_hash: string
+          last_used_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          name: string
+          key_hash: string
+          last_used_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          name?: string
+          key_hash?: string
+          last_used_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       disputes: {
         Row: {
           id: string
@@ -367,6 +394,11 @@ export type Database = {
           endpoint_url: string | null
           is_active: boolean
           last_sync_at: string | null
+          sync_mode: string
+          sftp_host: string | null
+          sftp_username: string | null
+          sftp_path: string | null
+          webhook_url: string | null
           created_at: string
           updated_at: string
         }
@@ -377,6 +409,11 @@ export type Database = {
           endpoint_url?: string | null
           is_active?: boolean
           last_sync_at?: string | null
+          sync_mode?: string
+          sftp_host?: string | null
+          sftp_username?: string | null
+          sftp_path?: string | null
+          webhook_url?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -387,6 +424,11 @@ export type Database = {
           endpoint_url?: string | null
           is_active?: boolean
           last_sync_at?: string | null
+          sync_mode?: string
+          sftp_host?: string | null
+          sftp_username?: string | null
+          sftp_path?: string | null
+          webhook_url?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -396,7 +438,7 @@ export type Database = {
         Row: {
           id: string
           organization_id: string
-          feed_id: string
+          feed_id: string | null
           status: string
           imported_count: number
           error_count: number
@@ -408,7 +450,7 @@ export type Database = {
         Insert: {
           id?: string
           organization_id: string
-          feed_id: string
+          feed_id: string | null
           status: string
           imported_count?: number
           error_count?: number
@@ -420,7 +462,7 @@ export type Database = {
         Update: {
           id?: string
           organization_id?: string
-          feed_id?: string
+          feed_id?: string | null
           status?: string
           imported_count?: number
           error_count?: number
@@ -773,6 +815,30 @@ export type Database = {
         }
         Relationships: []
       }
+      listing_events: {
+        Row: {
+          id: string
+          organization_id: string
+          vehicle_id: string | null
+          event_type: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          vehicle_id?: string | null
+          event_type: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          vehicle_id?: string | null
+          event_type?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           id: string
@@ -1085,6 +1151,42 @@ export type Database = {
         }
         Relationships: []
       }
+      organization_invitations: {
+        Row: {
+          id: string
+          organization_id: string
+          email: string
+          role: Database["public"]["Enums"]["org_role"]
+          location_ids: string[]
+          token: string
+          accepted_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          email: string
+          role: Database["public"]["Enums"]["org_role"]
+          location_ids?: string[]
+          token: string
+          accepted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          email?: string
+          role?: Database["public"]["Enums"]["org_role"]
+          location_ids?: string[]
+          token?: string
+          accepted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       organization_members: {
         Row: {
           id: string
@@ -1137,6 +1239,7 @@ export type Database = {
           terms_url: string | null
           privacy_url: string | null
           withdrawal_url: string | null
+          crm_settings: Json
           created_at: string
           updated_at: string
         }
@@ -1161,6 +1264,7 @@ export type Database = {
           terms_url?: string | null
           privacy_url?: string | null
           withdrawal_url?: string | null
+          crm_settings?: Json
           created_at?: string
           updated_at?: string
         }
@@ -1185,6 +1289,7 @@ export type Database = {
           terms_url?: string | null
           privacy_url?: string | null
           withdrawal_url?: string | null
+          crm_settings?: Json
           created_at?: string
           updated_at?: string
         }
@@ -1911,6 +2016,8 @@ export type Database = {
           quality_score: number
           fraud_risk_score: number
           dms_external_id: string | null
+          is_top: boolean
+          export_paused: boolean
           sold_at: string | null
           published_at: string | null
           embedding: unknown | null
@@ -1974,6 +2081,8 @@ export type Database = {
           quality_score?: number
           fraud_risk_score?: number
           dms_external_id?: string | null
+          is_top?: boolean
+          export_paused?: boolean
           sold_at?: string | null
           published_at?: string | null
           embedding?: unknown | null
@@ -2037,6 +2146,8 @@ export type Database = {
           quality_score?: number
           fraud_risk_score?: number
           dms_external_id?: string | null
+          is_top?: boolean
+          export_paused?: boolean
           sold_at?: string | null
           published_at?: string | null
           embedding?: unknown | null
@@ -2147,6 +2258,14 @@ export type Database = {
       }
     }
     Functions: {
+      create_dealer_organization: {
+        Args: { p_name: string; p_slug: string }
+        Returns: string
+      }
+      record_listing_event: {
+        Args: { p_vehicle_id: string; p_event_type: string }
+        Returns: undefined
+      }
       is_org_member: {
         Args: { org_id: string; allowed_roles: Database["public"]["Enums"]["org_role"][] }
         Returns: boolean

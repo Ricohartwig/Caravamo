@@ -12,6 +12,7 @@ import { MediaStage } from "@/components/vdp/media-stage";
 import { OverviewTiles } from "@/components/vdp/overview-tiles";
 import { PayloadCheck } from "@/components/vdp/payload-check";
 import { PriceBox } from "@/components/vdp/price-box";
+import { ListingBeacon } from "@/components/listing-beacon";
 import { RecentView } from "@/components/vdp/recent-view";
 import { formatEuroFromCents } from "@/lib/format";
 import { publicEnv } from "@/lib/env";
@@ -75,7 +76,8 @@ async function VehicleContent({ params }: PageProps) {
   const tax = vatLabel(vehicle.vat_mode);
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none">
+    <main id="main-content" tabIndex={-1} className={`mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none ${sold ? "opacity-70" : ""}`}>
+      <ListingBeacon vehicleIds={[vehicleId]} eventType="vdp_view" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildVehicleJsonLd(detail, pageUrl)) }}
