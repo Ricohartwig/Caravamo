@@ -230,6 +230,36 @@ export type Database = {
         }
         Relationships: []
       }
+      consent_logs: {
+        Row: {
+          id: string
+          purpose: string
+          granted: boolean
+          source: string
+          email: string | null
+          payload: Json
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          purpose: string
+          granted: boolean
+          source: string
+          email?: string | null
+          payload?: Json
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          purpose?: string
+          granted?: boolean
+          source?: string
+          email?: string | null
+          payload?: Json
+          created_at?: string
+        }
+        Relationships: []
+      }
       conversations: {
         Row: {
           id: string
@@ -936,6 +966,42 @@ export type Database = {
           gsr2_flags?: Json
           garage_door_height_cm?: number | null
           garage_load_kg?: number | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      newsletter_subscriptions: {
+        Row: {
+          id: string
+          email: string
+          status: string
+          confirm_token: string
+          consent_text: string
+          consented_at: string
+          confirmed_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          email: string
+          status?: string
+          confirm_token: string
+          consent_text: string
+          consented_at?: string
+          confirmed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          email?: string
+          status?: string
+          confirm_token?: string
+          consent_text?: string
+          consented_at?: string
+          confirmed_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -1937,6 +2003,24 @@ export type Database = {
           published_at: string | null
           created_at: string | null
           updated_at: string | null
+        }
+        Relationships: []
+      }
+      locations_public: {
+        Row: {
+          id: string | null
+          organization_id: string | null
+          name: string | null
+          street: string | null
+          postal_code: string | null
+          city: string | null
+          state: string | null
+          country: string | null
+          sales_hours: Json | null
+          workshop_hours: Json | null
+          services: string[] | null
+          lat: number | null
+          lng: number | null
         }
         Relationships: []
       }

@@ -66,3 +66,15 @@ Seed-Daten sind für lokale/Dev-Datenbanken gedacht und gehören nicht ungeprüf
 ```bash
 npm test
 ```
+
+Die Upload-Oberfläche ist lokal unter `/dev/media` erreichbar. Migration `20261220210001_organization_documents_and_media_rls.sql` nach dem Stufe-2-Schema anwenden.
+
+## Stufe 4 — Layout, Startseite, Händler und Rechtliches
+
+Öffentliche Seiten lesen über einen cookie-freien Supabase-Client und erzeugen keine Auth-Session. Cookie-Banner, Footer-Pflichtlinks und die Meldestelle unter `/melden` gehören dazu.
+
+```bash
+npx next typegen && npx tsc --noEmit
+npm run build
+```
+
