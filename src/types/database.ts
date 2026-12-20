@@ -208,6 +208,8 @@ export type Database = {
           body: string | null
           status: string
           published_at: string | null
+          author_name: string | null
+          reviewed_at: string | null
           created_at: string
           updated_at: string
         }
@@ -218,6 +220,8 @@ export type Database = {
           body?: string | null
           status?: string
           published_at?: string | null
+          author_name?: string | null
+          reviewed_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -228,6 +232,8 @@ export type Database = {
           body?: string | null
           status?: string
           published_at?: string | null
+          author_name?: string | null
+          reviewed_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -361,6 +367,7 @@ export type Database = {
           stripe_dispute_id: string | null
           status: string
           reason: string | null
+          fee_cents: number
           created_at: string
           updated_at: string
         }
@@ -371,6 +378,7 @@ export type Database = {
           stripe_dispute_id?: string | null
           status?: string
           reason?: string | null
+          fee_cents?: number
           created_at?: string
           updated_at?: string
         }
@@ -381,7 +389,89 @@ export type Database = {
           stripe_dispute_id?: string | null
           status?: string
           reason?: string | null
+          fee_cents?: number
           created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      impersonation_sessions: {
+        Row: {
+          id: string
+          admin_user_id: string
+          organization_id: string
+          ticket_reason: string
+          expires_at: string
+          ended_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          admin_user_id: string
+          organization_id: string
+          ticket_reason: string
+          expires_at: string
+          ended_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          admin_user_id?: string
+          organization_id?: string
+          ticket_reason?: string
+          expires_at?: string
+          ended_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      promo_codes: {
+        Row: {
+          id: string
+          code: string
+          percent_off: number | null
+          amount_off_cents: number | null
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          code: string
+          percent_off?: number | null
+          amount_off_cents?: number | null
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          code?: string
+          percent_off?: number | null
+          amount_off_cents?: number | null
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      vat_rates: {
+        Row: {
+          country_code: string
+          rate_bps: number
+          label: string
+          updated_at: string
+        }
+        Insert: {
+          country_code: string
+          rate_bps: number
+          label: string
+          updated_at?: string
+        }
+        Update: {
+          country_code?: string
+          rate_bps?: number
+          label?: string
           updated_at?: string
         }
         Relationships: []
@@ -2017,6 +2107,8 @@ export type Database = {
           fraud_risk_score: number
           dms_external_id: string | null
           is_top: boolean
+          is_highlight: boolean
+          is_gallery: boolean
           export_paused: boolean
           sold_at: string | null
           published_at: string | null
@@ -2082,6 +2174,8 @@ export type Database = {
           fraud_risk_score?: number
           dms_external_id?: string | null
           is_top?: boolean
+          is_highlight?: boolean
+          is_gallery?: boolean
           export_paused?: boolean
           sold_at?: string | null
           published_at?: string | null
@@ -2147,6 +2241,8 @@ export type Database = {
           fraud_risk_score?: number
           dms_external_id?: string | null
           is_top?: boolean
+          is_highlight?: boolean
+          is_gallery?: boolean
           export_paused?: boolean
           sold_at?: string | null
           published_at?: string | null

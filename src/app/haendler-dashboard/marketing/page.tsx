@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { startBoostCheckout } from "@/app/actions/billing";
+import { Button } from "@/components/ui/button";
 import { requireDealerSession } from "@/lib/dealer/session";
 
 export const instant = false;
@@ -18,7 +19,7 @@ export default async function DealerMarketingPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-semibold">Marketing und Aushang</h1>
-      <p className="text-sm">Boost-Buchung folgt mit Stripe Checkout in Stufe 9. <Link className="underline" href="/haendler-werden">Tarife ansehen</Link></p>
+      <p className="text-sm">Boosts laufen über Stripe Checkout mit Karte, Klarna, PayPal oder SEPA.</p>
       <ul className="space-y-3">
         {(vehicles ?? []).map((vehicle) => {
           const photos = (media ?? []).filter((item) => item.vehicle_id === vehicle.id);
@@ -33,6 +34,12 @@ export default async function DealerMarketingPage() {
               <p className="font-medium">{vehicle.title}</p>
               <p>Google Vehicle Ads: {reasons.length ? reasons.join(", ") : "bereit"}</p>
               <a className="underline" href={`/haendler-dashboard/marketing/preisschild?id=${vehicle.id}`}>DIN-A4-Preisschild</a>
+              <form action={startBoostCheckout} className="mt-2 flex flex-wrap gap-2">
+                <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                <Button name="boost" value="top" variant="outline" className="h-11">Top</Button>
+                <Button name="boost" value="highlight" variant="outline" className="h-11">Highlight</Button>
+                <Button name="boost" value="galerie" variant="outline" className="h-11">Galerie</Button>
+              </form>
             </li>
           );
         })}

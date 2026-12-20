@@ -2,6 +2,8 @@ import { Suspense, type ReactNode } from "react";
 import { DealerNav } from "@/components/dealer/dealer-nav";
 import { createDealerOrganization } from "@/app/actions/dealer";
 import { Button } from "@/components/ui/button";
+import { cookies } from "next/headers";
+import { endImpersonation } from "@/app/actions/admin";
 import { requireDealerSession } from "@/lib/dealer/session";
 import { orgRoleLabel } from "@/lib/konto/labels";
 
@@ -34,6 +36,12 @@ async function DealerShell({ children }: { children: ReactNode }) {
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 outline-none sm:px-6 lg:flex-row">
       <aside className="lg:w-60">
+        {(await cookies()).get("caravamo_impersonation") ? (
+          <form action={endImpersonation} className="mb-3 rounded-lg border border-border p-2 text-sm">
+            <p>Impersonation aktiv, höchstens 30 Minuten.</p>
+            <Button type="submit" variant="outline" className="mt-2 h-11">Impersonation beenden</Button>
+          </form>
+        ) : null}
         <p className="font-semibold">{session.organization.name}</p>
         <p className="text-muted-foreground mb-3 text-sm">Rolle {orgRoleLabel(session.membership.role)} · KYBC {session.organization.kybc_status === "verified" ? "geprüft" : session.organization.kybc_status === "pending" ? "ausstehend" : session.organization.kybc_status}</p>
         <DealerNav />

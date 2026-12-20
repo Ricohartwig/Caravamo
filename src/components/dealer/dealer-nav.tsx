@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/haendler-dashboard/marketing", label: "Marketing" },
   { href: "/haendler-dashboard/einstellungen", label: "Einstellungen" },
   { href: "/haendler-dashboard/team", label: "Team" },
+  { href: "/haendler-dashboard/abrechnung", label: "Abrechnung" },
 ];
 
 export function DealerNav() {

@@ -10,3 +10,9 @@ export function averageStandingDays(publishedAt: Array<string | null>): number {
 export function minutesSince(iso: string): number {
   return Math.round((Date.now() - new Date(iso).getTime()) / 60000);
 }
+
+export function countCreatedToday(values: string[]): number {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  return values.filter((value) => new Date(value).getTime() >= start.getTime()).length;
+}
