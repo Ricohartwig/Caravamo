@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Outdoor-Landschaft">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#7ba3b0"/>
+      <stop offset="55%" stop-color="#d7c4a3"/>
+      <stop offset="100%" stop-color="#8aa36a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1240" cy="180" r="78" fill="#f3e2b8"/>
+  <path d="M0 520 220 360 410 500 640 300 860 490 1100 280 1360 470 1600 340 V900 H0 Z" fill="#3f5d46"/>
+  <path d="M0 620 260 470 520 640 790 430 1080 650 1340 500 1600 610 V900 H0 Z" fill="#2c4636"/>
+  <path d="M0 760 C280 700 520 820 820 760 C1120 700 1360 800 1600 740 V900 H0 Z" fill="#1b4332"/>
+  <rect x="180" y="610" width="210" height="78" rx="16" fill="#f8f7f4"/>
+  <rect x="390" y="640" width="46" height="48" rx="8" fill="#e8efe9"/>
+  <circle cx="230" cy="700" r="16" fill="#1c1917"/>
+  <circle cx="340" cy="700" r="16" fill="#1c1917"/>
+</svg>

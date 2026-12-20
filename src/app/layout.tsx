@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { CookieBanner } from "@/components/consent/cookie-banner";
+import { PilotSlot } from "@/components/layout/pilot-slot";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/skip-link";
-import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -33,6 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SkipLink />
         <SiteHeader />
         {children}
+        <SiteFooter />
+        <CookieBanner />
+        <PilotSlot />
       </body>
     </html>
   );
