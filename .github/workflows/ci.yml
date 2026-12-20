@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_PUBLIC_ENABLE_C2C: "false"
+          NEXT_PUBLIC_ENABLE_RENTAL: "false"
+          NEXT_PUBLIC_ENABLE_AI_PILOT: "false"
+          NEXT_PUBLIC_ENABLE_MAX_15_YEARS: "false"
+          NEXT_PUBLIC_MAINTENANCE_MODE: "false"
+          ENABLE_DESIGN_SYSTEM: "false"
+
+      - name: Playwright E2E (Platzhalter)
+        run: echo "Playwright-E2E folgt in einer späteren Stufe."
+
+      - name: RLS-Tests (Platzhalter)
+        run: echo "RLS-Tests folgen, sobald supabase/migrations Tabellen enthält."

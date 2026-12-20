@@ -1,0 +1,39 @@
+# Caravamo — verbindliche Regeln
+
+Lies `ARCHITECTURE.md` vor jeder Änderung. Stufe-1-Fundament nicht mit späteren Features vermischen.
+
+## Domäne
+
+- Fahrzeugtypen strikt trennen: `motorhome`, `caravan`, `cabin`, `mobile_home`.
+- Wohnwagen (`caravan`) erhalten NIEMALS Motor-, PS-, km-, Kraftstoff-, Getriebe-, Abgasnorm- oder Fahrerhaus-Felder.
+- Anonymes Suchen/Browsen darf NIEMALS Supabase-Auth-Sessions oder anonyme User erzeugen (100.000-MAU-Grenze).
+
+## Daten, Medien, Cache
+
+- Schema nur über `supabase/migrations/`, immer mit RLS und `organization_id`-Scoping.
+- Medien nur über Cloudflare R2 (WebP/AVIF thumb/card/full). Private Dokumente nur über signierte URLs.
+- Niemals Supabase Storage. Niemals Vercel Image Optimization (`images.unoptimized: true`).
+- Cache-Invalidierung nur on-demand (`revalidatePath` / `revalidateTag`). Kein periodisches ISR.
+
+## Abrechnung und Recht
+
+- Stripe Invoicing ist keine EN-16931-E-Rechnung. B2B läuft über die entkoppelte E-Rechnungs-Pipeline (XRechnung / ZUGFeRD ab 2.0.1, nicht MINIMUM/BASIC-WL) plus GoBD-Archiv.
+- Klasse B in DE aktuell max. 3.500 kg. Richtlinie (EU) 2025/2205 (4,25 t / 96.02) ist noch nicht umgesetzt (Frist 26.11.2028, Anwendung bis 26.11.2029).
+- Pkw-EnVKV: `M1_PKW` vs. `M1_SA` / `SE` trennen.
+- G-607 als Pflicht-Transparenzmerkmal. GSR-II-Assistenzsysteme ab 07/2026 erfassen.
+- Google Vehicle Ads: HTML = JSON-LD = Feed; Fotos min. 800×600 ohne Wasserzeichen; verkaufte Fahrzeuge als „Verkauft“ stehen lassen.
+- DSA Art. 11/12/16 sofort, Art. 20/21/25/26/27/30 baulich vorsehen.
+- Kein eigenes Treuhand-/Kautionskonto (ZAG/PSD2). DAC7/PStTG nur bei verbindlichem Kauf/Miete.
+- BFSG / EN 301 549 / WCAG 2.1 AA nativ, keine Overlay-Plugins.
+
+## UI
+
+- Showroom-Tokens: Alabaster-Hintergrund, Tannengrün primär, Terrakotta nur für Primär-CTAs, Suche und Preissenkungen.
+- `tabular-nums` für Preise, Maße, km und Monatsraten.
+- Globale `:focus-visible`-Ringe, Skip-Link, Kontrast mind. 4,5:1.
+- `/dev/design-system` in Produktion nur mit `ENABLE_DESIGN_SYSTEM=true`.
+
+## Env und Secrets
+
+- Keine Secrets committen. Platzhalter nur in `.env.example`.
+- Env über `src/lib/env.ts` (Zod). Feature-Flags über `src/lib/feature-flags.ts`.
