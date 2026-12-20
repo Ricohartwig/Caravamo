@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { PaymentIcons } from "@/components/layout/payment-icons";
 
 const columns = [
@@ -15,6 +16,8 @@ const columns = [
     title: "Service",
     links: [
       { href: "/finanzierung", label: "Finanzierung & Tools" },
+      { href: "/tools/zuladungsrechner", label: "Zuladungsrechner" },
+      { href: "/werkstatt-finder", label: "Werkstatt-Finder" },
       { href: "/ratgeber", label: "Ratgeber" },
       { href: "/haendler-werden", label: "Für Händler" },
       { href: "/status", label: "System-Status" },
@@ -58,6 +61,7 @@ export function SiteFooter() {
           <p className="text-muted-foreground mt-4 text-sm">
             Caravamo ist ein Marktplatz. Es gibt kein eigenes Treuhandkonto.
           </p>
+          <FeedbackWidget />
         </div>
       </div>
     </footer>

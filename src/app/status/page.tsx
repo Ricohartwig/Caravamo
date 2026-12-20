@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getSystemStatus } from "@/lib/catalog";
+import { checkDatabaseHealth, checkR2Health } from "@/lib/health";
 
 export default function StatusPage() {
   return (
@@ -10,7 +11,16 @@ export default function StatusPage() {
 }
 
 async function StatusContent() {
-  const rows = await getSystemStatus();
+  const [rows, database, r2] = await Promise.all([
+    getSystemStatus(),
+    checkDatabaseHealth(),
+    checkR2Health(),
+  ]);
+  const checks = [
+    { component: "Datenbank", status: database.ok ? "ok" : "störung", detail: database.detail },
+    { component: "R2-Medien", status: r2.ok ? "ok" : "störung", detail: r2.detail },
+  ];
+
   return (
     <main
       id="main-content"
@@ -19,21 +29,31 @@ async function StatusContent() {
     >
       <h1 className="text-3xl font-semibold">System-Status</h1>
       <ul className="mt-6 space-y-3">
-        {rows.length === 0 ? (
-          <li className="text-muted-foreground">Keine Statusdaten geladen.</li>
-        ) : (
-          rows.map((row) => (
-            <li
-              key={row.component}
-              className="border-border bg-card flex items-center justify-between rounded-lg border px-4 py-3"
-            >
-              <span>{row.component}</span>
-              <span className="tabular-nums" data-numeric>
-                {row.status}
-              </span>
-            </li>
-          ))
-        )}
+        {checks.map((row) => (
+          <li
+            key={row.component}
+            className="border-border bg-card flex items-center justify-between rounded-lg border px-4 py-3"
+          >
+            <span>
+              {row.component}
+              <span className="text-muted-foreground mt-1 block text-sm">{row.detail}</span>
+            </span>
+            <span className="tabular-nums" data-numeric>
+              {row.status}
+            </span>
+          </li>
+        ))}
+        {rows.map((row) => (
+          <li
+            key={row.component}
+            className="border-border bg-card flex items-center justify-between rounded-lg border px-4 py-3"
+          >
+            <span>{row.component}</span>
+            <span className="tabular-nums" data-numeric>
+              {row.status}
+            </span>
+          </li>
+        ))}
       </ul>
     </main>
   );

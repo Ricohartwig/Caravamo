@@ -222,13 +222,13 @@ async function HomePageContent() {
           <h2 className="text-xl font-semibold">Tools</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link href="/tools/zuladung" className="text-primary underline">
+              <Link href="/tools/zuladungsrechner" className="text-primary underline">
                 Zuladungsrechner
               </Link>
             </li>
             <li>
               <Link
-                href="/tools/fuehrerschein"
+                href="/tools/fuehrerscheinrechner"
                 className="text-primary underline"
               >
                 Führerscheinrechner

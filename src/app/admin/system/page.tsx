@@ -6,12 +6,17 @@ export const instant = false;
 
 export default async function AdminSystemPage() {
   const session = await requireAdminSession(["super_admin", "finance", "support"]);
-  const [{ data: flags }, { data: emails }, { data: events }, { data: logs }, { data: blocks }] = await Promise.all([
+  const [{ data: flags }, { data: emails }, { data: events }, { data: logs }, { data: blocks }, { data: gvaReports }] = await Promise.all([
     session.supabase.from("feature_flags").select("key, enabled, description"),
     session.supabase.from("email_logs").select("id, template_key, recipient, status").limit(20),
     session.supabase.from("stripe_webhook_events").select("event_id, event_type, processed_at").limit(20),
     session.supabase.from("audit_logs").select("id, action, entity_type, created_at").order("created_at", { ascending: false }).limit(30),
     session.supabase.from("user_blocks").select("id, blocked_user_id").limit(20),
+    session.supabase
+      .from("gva_validation_reports")
+      .select("vehicle_slug, issues, checked_at")
+      .order("checked_at", { ascending: false })
+      .limit(12),
   ]);
 
   return (
@@ -52,6 +57,16 @@ export default async function AdminSystemPage() {
         <h2 className="text-xl font-semibold">Rate-Limit und Blockliste</h2>
         <p className="text-sm">Gesperrte Konten stehen in der Blockliste. Schreibende Admin-Aktionen landen im Audit-Log.</p>
         <ul className="text-sm">{(blocks ?? []).map((block) => <li key={block.id}>{block.blocked_user_id}</li>)}</ul>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Google-Vehicle-Ads-Prüfung</h2>
+        <ul className="text-sm">
+          {(gvaReports ?? []).map((report) => (
+            <li key={`${report.vehicle_slug}-${report.checked_at}`}>
+              {report.vehicle_slug} · {Array.isArray(report.issues) ? report.issues.length : 0} Hinweise · {report.checked_at}
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

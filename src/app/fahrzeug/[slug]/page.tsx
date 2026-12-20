@@ -14,7 +14,7 @@ import { PayloadCheck } from "@/components/vdp/payload-check";
 import { PriceBox } from "@/components/vdp/price-box";
 import { ListingBeacon } from "@/components/listing-beacon";
 import { RecentView } from "@/components/vdp/recent-view";
-import { formatEuroFromCents } from "@/lib/format";
+import { canonicalFromVehicleDetail } from "@/lib/listing/canonical";
 import { publicEnv } from "@/lib/env";
 import { getVehicleDetail } from "@/lib/vehicle-detail";
 import { serializeJsonLd } from "@/lib/vdp/json-ld";
@@ -60,9 +60,10 @@ async function VehicleContent({ params }: PageProps) {
   if (!detail || !vehicleId || !organizationId) notFound();
 
   const vehicle = detail.vehicle;
-  const sold = vehicle.status === "sold";
+  const listing = canonicalFromVehicleDetail(detail);
+  const sold = listing?.sold ?? vehicle.status === "sold";
   const base = publicEnv.NEXT_PUBLIC_APP_URL ?? "";
-  const pageUrl = `${base}/fahrzeug/${slug}`;
+  const pageUrl = listing?.link ?? `${base}/fahrzeug/${slug}`;
   const warnings = findGvwPlausibilityWarnings(vehicle.description, vehicle.gvw_kg);
   const summary = fivePointSummary({
     category: vehicle.category,
@@ -70,7 +71,7 @@ async function VehicleContent({ params }: PageProps) {
     sleeps: vehicle.sleeps,
     gvwKg: vehicle.gvw_kg,
     lengthCm: vehicle.length_cm,
-    priceLabel: formatEuroFromCents(vehicle.price_cents),
+    priceLabel: listing?.priceLabel ?? "Preis auf Anfrage",
     city: detail.location?.city ?? null,
   });
   const tax = vatLabel(vehicle.vat_mode);
@@ -89,16 +90,16 @@ async function VehicleContent({ params }: PageProps) {
       <p className="text-muted-foreground text-sm">
         <Link href="/suche">Suche</Link> · {vehicle.make} {vehicle.model}
       </p>
-      <h1 className="mt-2 text-3xl font-semibold">{vehicle.title}</h1>
+      <h1 className="mt-2 text-3xl font-semibold">{listing?.title ?? vehicle.title}</h1>
       <p className="text-2xl font-semibold tabular-nums" data-numeric>
-        {formatEuroFromCents(vehicle.price_cents)}
+        {listing?.priceLabel}
       </p>
       {sold ? <p className="mt-2 font-medium">Dieses Fahrzeug ist verkauft.</p> : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
         <MediaStage
           media={detail.media}
-          title={vehicle.title ?? "Fahrzeug"}
+          title={listing?.title ?? vehicle.title ?? "Fahrzeug"}
           hideCab={vehicle.category === "caravan"}
           vehicleId={vehicleId}
           slug={slug}
@@ -111,8 +112,8 @@ async function VehicleContent({ params }: PageProps) {
           vehicleId={vehicleId}
           organizationId={organizationId}
           slug={slug}
-          title={vehicle.title ?? "Fahrzeug"}
-          priceCents={vehicle.price_cents}
+          title={listing?.title ?? vehicle.title ?? "Fahrzeug"}
+          priceCents={listing?.priceCents ?? vehicle.price_cents}
           previousPriceCents={vehicle.previous_price_cents}
           monthlyRateCents={vehicle.monthly_rate_cents}
           vatLabel={tax}

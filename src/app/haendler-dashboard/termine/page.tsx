@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { decideAppointment, saveLocationHours } from "@/app/actions/dealer";
 import { Button } from "@/components/ui/button";
 import { requireDealerSession } from "@/lib/dealer/session";
@@ -17,7 +18,7 @@ export default async function DealerAppointmentsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold">Kalender und Termine</h1>
-        <a className="underline" href="/haendler-dashboard/termine/ics">ICS-Sync</a>
+        <Link className="underline" href="/haendler-dashboard/termine/ics">ICS-Sync</Link>
       </div>
       {(locations ?? []).map((location) => (
         <form key={location.id} action={saveLocationHours} className="border-border grid gap-2 rounded-xl border p-3 sm:grid-cols-2">

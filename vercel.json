@@ -2,5 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["fra1"],
-  "crons": [{ "path": "/api/cron/dms-sync", "schedule": "0 3 * * *" }]
+  "crons": [
+    { "path": "/api/cron/dms-sync", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/gva-validate", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/search-alerts", "schedule": "0 6 * * *" }
+  ]
 }

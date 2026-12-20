@@ -59,6 +59,8 @@ const serverEnvSchema = publicEnvSchema.extend({
   RESEND_API_KEY: optionalString,
   MAIL_FROM: optionalString,
   CRON_SECRET: optionalString,
+  AI_API_KEY: optionalString,
+  AI_BASE_URL: optionalUrl,
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -120,6 +122,8 @@ function parseServerEnv(): ServerEnv {
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     MAIL_FROM: process.env.MAIL_FROM,
     CRON_SECRET: process.env.CRON_SECRET,
+    AI_API_KEY: process.env.AI_API_KEY,
+    AI_BASE_URL: process.env.AI_BASE_URL,
   });
 
   if (!parsed.success) {

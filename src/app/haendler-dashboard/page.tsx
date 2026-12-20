@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { averageStandingDays } from "@/lib/dealer/metrics";
 import { requireDealerSession } from "@/lib/dealer/session";
 import { formatEuroFromCents } from "@/lib/format";
@@ -50,7 +51,7 @@ export default async function DealerCockpitPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold">Cockpit</h1>
-        <a className="underline" href="/haendler-dashboard/export">CSV exportieren</a>
+        <Link className="underline" href="/haendler-dashboard/export">CSV exportieren</Link>
       </div>
       <ul className="grid gap-3 sm:grid-cols-3">
         <li className="border-border rounded-xl border p-3">Aktiv {active}</li>

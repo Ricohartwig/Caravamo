@@ -8,7 +8,7 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,21 +31,13 @@ jobs:
       - name: Unit-Tests
         run: npm test
 
-      - name: Build
-        run: npm run build
-        env:
-          NEXT_PUBLIC_APP_URL: http://localhost:3000
-          NEXT_PUBLIC_ENABLE_C2C: "false"
-          NEXT_PUBLIC_ENABLE_RENTAL: "false"
-          NEXT_PUBLIC_ENABLE_AI_PILOT: "false"
-          NEXT_PUBLIC_ENABLE_MAX_15_YEARS: "false"
-          NEXT_PUBLIC_MAINTENANCE_MODE: "false"
-          ENABLE_DESIGN_SYSTEM: "false"
+      - name: JWT erzeugen
+        id: jwt
+        run: |
+          echo "anon=$(node scripts/ci-jwt.mjs anon)" >> "$GITHUB_OUTPUT"
+          echo "service=$(node scripts/ci-jwt.mjs service_role)" >> "$GITHUB_OUTPUT"
 
-      - name: Playwright E2E (Platzhalter)
-        run: echo "Playwright-E2E folgt in einer späteren Stufe."
-
-      - name: RLS-Tests
+      - name: Lokale Datenbank
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-16 postgresql-16-postgis-3 postgresql-16-pgvector postgresql-contrib
@@ -58,3 +50,61 @@ jobs:
           sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -c "grant usage on schema extensions to public;" -c "grant execute on all functions in schema extensions to public;"
           sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -f supabase/seed.sql
           sudo -u postgres psql -d caravamo_stufe2 -v ON_ERROR_STOP=1 -f supabase/tests/rls_check.sql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "do \$\$ begin if not exists (select 1 from pg_roles where rolname = 'authenticator') then create role authenticator login password 'caravamo-local-auth' noinherit; end if; end \$\$;"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "grant anon, authenticated, service_role to authenticator;"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "alter role authenticator with login password 'caravamo-local-auth';"
+
+      - name: PostgREST
+        run: |
+          curl -sL "https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz" -o /tmp/postgrest.tar.xz
+          tar -xJf /tmp/postgrest.tar.xz -C /tmp
+          cat > /tmp/postgrest.conf <<'EOF'
+          db-uri = "postgres://authenticator:caravamo-local-auth@127.0.0.1:5432/caravamo_stufe2"
+          db-schemas = "public"
+          db-anon-role = "anon"
+          jwt-secret = "caravamo-local-jwt-secret-32chars-min"
+          server-port = 3001
+          server-host = "127.0.0.1"
+          EOF
+          /tmp/postgrest /tmp/postgrest.conf > /tmp/postgrest.log 2>&1 &
+          node scripts/ci-rest-proxy.mjs > /tmp/proxy.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf "http://127.0.0.1:3001/vehicles_public?select=id&limit=1" >/dev/null && break
+            sleep 1
+          done
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ steps.jwt.outputs.anon }}
+          NEXT_PUBLIC_ENABLE_C2C: "false"
+          NEXT_PUBLIC_ENABLE_RENTAL: "false"
+          NEXT_PUBLIC_ENABLE_AI_PILOT: "false"
+          NEXT_PUBLIC_ENABLE_MAX_15_YEARS: "false"
+          NEXT_PUBLIC_MAINTENANCE_MODE: "false"
+          ENABLE_DESIGN_SYSTEM: "false"
+
+      - name: App starten
+        run: |
+          npm run start -- --port 3000 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:3000/ >/dev/null && break
+            sleep 1
+          done
+        env:
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ steps.jwt.outputs.anon }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ steps.jwt.outputs.service }}
+          NEXT_PUBLIC_ENABLE_AI_PILOT: "false"
+
+      - name: Playwright installieren
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright E2E
+        run: npm run test:e2e
+        env:
+          PLAYWRIGHT_SKIP_WEBSERVER: "1"
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000

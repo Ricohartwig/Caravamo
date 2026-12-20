@@ -686,6 +686,30 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_messages: {
+        Row: {
+          id: string
+          path: string
+          message: string
+          email: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          path: string
+          message: string
+          email?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          path?: string
+          message?: string
+          email?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       feature_flags: {
         Row: {
           id: string
@@ -925,6 +949,36 @@ export type Database = {
           organization_id?: string
           vehicle_id?: string | null
           event_type?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      gva_validation_reports: {
+        Row: {
+          id: string
+          organization_id: string | null
+          vehicle_id: string | null
+          vehicle_slug: string | null
+          issues: Json
+          checked_at: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id?: string | null
+          vehicle_id?: string | null
+          vehicle_slug?: string | null
+          issues?: Json
+          checked_at?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string | null
+          vehicle_id?: string | null
+          vehicle_slug?: string | null
+          issues?: Json
+          checked_at?: string
           created_at?: string
         }
         Relationships: []
@@ -2354,6 +2408,17 @@ export type Database = {
       }
     }
     Functions: {
+      match_vehicles: {
+        Args: { query_embedding: string; match_count?: number }
+        Returns: Array<{
+          id: string
+          slug: string
+          title: string
+          price_cents: number | null
+          category: Database["public"]["Enums"]["vehicle_category"]
+          similarity: number
+        }>
+      }
       create_dealer_organization: {
         Args: { p_name: string; p_slug: string }
         Returns: string

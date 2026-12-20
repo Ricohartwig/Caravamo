@@ -15,6 +15,12 @@ export default async function DealerMarketingPage() {
   const { data: media } = ids.length
     ? await session.supabase.from("vehicle_media").select("vehicle_id, width_px, height_px, gva_compliant").in("vehicle_id", ids)
     : { data: [] };
+  const { data: reports } = await session.supabase
+    .from("gva_validation_reports")
+    .select("vehicle_slug, issues, checked_at")
+    .eq("organization_id", session.organization.id)
+    .order("checked_at", { ascending: false })
+    .limit(8);
 
   return (
     <div className="space-y-6">
@@ -44,6 +50,17 @@ export default async function DealerMarketingPage() {
           );
         })}
       </ul>
+      <section>
+        <h2 className="text-xl font-semibold">Letzte GVA-Prüfung</h2>
+        <ul className="mt-2 space-y-1 text-sm">
+          {(reports ?? []).length === 0 ? <li>Noch kein Prüfbericht.</li> : null}
+          {(reports ?? []).map((report) => (
+            <li key={`${report.vehicle_slug}-${report.checked_at}`}>
+              {report.vehicle_slug}: {Array.isArray(report.issues) ? `${report.issues.length} Hinweise` : "Bericht"}
+            </li>
+          ))}
+        </ul>
+      </section>
       <section>
         <h2 className="text-xl font-semibold">Website-Widget</h2>
         <textarea readOnly className="border-input mt-2 min-h-24 w-full rounded-lg border px-3 py-2 text-sm" value={`<iframe src="/embed/haendler/${session.organization.slug}" title="Caravamo Bestand" width="100%" height="640"></iframe>`} />

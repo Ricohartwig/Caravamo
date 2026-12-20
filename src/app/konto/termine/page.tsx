@@ -1,5 +1,6 @@
 export const instant = false;
 
+import Link from "next/link";
 import { updateAppointment } from "@/app/actions/konto";
 import { Button } from "@/components/ui/button";
 import { appointmentKindLabel, appointmentStatusLabel } from "@/lib/konto/labels";
@@ -20,9 +21,9 @@ export default async function KontoAppointmentsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold">Termine und Probefahrten</h1>
-        <a className="underline" href="/konto/termine/ics">Kalender exportieren</a>
+        <Link className="underline" href="/konto/termine/ics">Kalender exportieren</Link>
       </div>
-      <a className="underline" href="/konto/termine/checkliste">Besichtigungs-Checkliste herunterladen</a>
+      <Link className="underline" href="/konto/termine/checkliste">Besichtigungs-Checkliste herunterladen</Link>
       <ul className="space-y-4">
         {(appointments ?? []).map((item) => {
           const location = item.location_id ? byLocation.get(item.location_id) : null;
