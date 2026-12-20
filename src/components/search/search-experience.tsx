@@ -119,6 +119,7 @@ export function SearchExperience({
     };
     window.addEventListener("keydown", onKey);
     const sheet = sheetRef.current;
+    const opener = filterButtonRef.current;
     const focusable = sheet?.querySelector<HTMLElement>("button, input, select, textarea, a[href]");
     focusable?.focus();
     const trap = (event: KeyboardEvent) => {
@@ -141,7 +142,7 @@ export function SearchExperience({
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keydown", trap);
-      filterButtonRef.current?.focus();
+      opener?.focus();
     };
   }, [filtersOpen]);
 
