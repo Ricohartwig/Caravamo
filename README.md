@@ -69,6 +69,10 @@ npm test
 
 Die Upload-Oberfläche ist lokal unter `/dev/media` erreichbar. Migration `20261220210001_organization_documents_and_media_rls.sql` nach dem Stufe-2-Schema anwenden.
 
+## Stufe 5 — Suche und Facetten
+
+`/suche` liest Filter aus der URL, ruft `search_vehicles` ohne Auth-Session auf und trennt Wohnmobil- und Wohnwagen-Karten. Mehrfachfilter sind `noindex, follow`.
+
 ## Stufe 4 — Layout, Startseite, Händler und Rechtliches
 
 Öffentliche Seiten lesen über einen cookie-freien Supabase-Client und erzeugen keine Auth-Session. Cookie-Banner, Footer-Pflichtlinks und die Meldestelle unter `/melden` gehören dazu.

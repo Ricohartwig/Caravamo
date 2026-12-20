@@ -2034,6 +2034,15 @@ export type Database = {
         Args: { allowed_roles: Database["public"]["Enums"]["platform_role"][] }
         Returns: boolean
       }
+      search_vehicles: {
+        Args: {
+          filters?: Json
+          sort_key?: string
+          page?: number
+          page_size?: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       einvoice_status: "created" | "xml_validated" | "sent" | "gobd_archived" | "failed"
