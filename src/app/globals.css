@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * Farben: Schiefer (Primär), Nebel (Kartenflächen), Amber (nur Handlungen), Tanne (geprüft/positiv).
+ * Schrift: Barlow, angelehnt an Straßen- und Kennzeichenschriften. Semi Condensed für Überschriften und Maße.
+ * Die Variablennamen folgen shadcn/ui, damit sich weitere Bausteine direkt ergänzen lassen.
+ */
+@theme {
+  --font-sans: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", Arial, sans-serif;
+
+  --color-background: #ffffff;
+  --color-foreground: #16242f;
+  --color-primary: #1f3a50;
+  --color-primary-foreground: #ffffff;
+  --color-primary-dark: #162b3c;
+  --color-muted: #eef2f4;
+  --color-muted-foreground: #536673;
+  --color-card: #ffffff;
+  --color-border: #d3dce2;
+  --color-input: #a9b8c2;
+  --color-ring: #2f6d9a;
+  --color-accent: #f0a51f;
+  --color-accent-hover: #f7b740;
+  --color-accent-foreground: #16242f;
+  --color-success: #2b6a4d;
+  --color-success-soft: #e2efe8;
+  --color-warning-soft: #fdf0d3;
+  --color-destructive: #b0362a;
+  --color-destructive-soft: #fae6e3;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+  h1 { letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  button, [role="button"], summary, label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-ring); outline-offset: 2px; border-radius: 4px; }
+  input, select, textarea { font-size: 1rem; } /* verhindert Zoom auf iOS */
+  ::selection { background: var(--color-accent); color: var(--color-accent-foreground); }
+}
+
+@utility container-page { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+@utility nums { font-variant-numeric: tabular-nums; }
+@utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-left { from { transform: translateX(100%); } }
+@keyframes fade { from { opacity: 0; } }
+
+.prose-legal { max-width: 46rem; }
+.prose-legal h2 { font-size: 1.5rem; margin: 2.25rem 0 0.6rem; }
+.prose-legal h3 { font-size: 1.15rem; margin: 1.4rem 0 0.4rem; }
+.prose-legal p, .prose-legal ul { margin: 0.6rem 0; }
+.prose-legal ul { list-style: disc; padding-left: 1.3rem; }
+.prose-legal a { text-decoration: underline; text-underline-offset: 3px; }
