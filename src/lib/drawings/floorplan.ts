@@ -34,7 +34,7 @@ export function floorplanGroup(category: Category, bed: Bed, lengthCm: number, w
   const len = Math.max(440, Math.min(840, lengthCm));
   const caravan = category === "wohnwagen";
   const r = rear(bed, W);
-  let x = r.length + 8;
+  const x = r.length + 8;
   let s = r.svg;
   const cabLen = caravan ? 0 : 165;
   const body = len - cabLen;

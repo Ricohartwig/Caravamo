@@ -1,65 +1,53 @@
 /**
- * Preise und Leistungen. Einzige Quelle für Preisseite, Checkout und scripts/stripe-setup.mjs.
- * Beträge in Cent. Nach einer Preisänderung `npm run stripe:setup` erneut ausführen.
- * Technische Limits der Händler-Pakete stehen zusätzlich in der Tabelle `plans` (Migration 0001).
+ * Preise und Leistungen, einzige Quelle für Preisseite und Checkout. Beträge in Cent, inkl. MwSt.
+ * Die Beträge müssen zu den Stripe-Preisen passen: Händler-Pakete über `lookupKey`, siehe scripts/stripe-setup.mjs.
+ * Kontingente stehen zusätzlich in der Tabelle `plans` (Migration schema).
  */
-export const PRIVATE_BASE = { durationDays: 30, maxImages: 8, maxActive: 3 } as const;
+export const RUNTIME_DAYS = 30;
+export const PRIVATE_IMAGES = 8;
+export const DEALER_IMAGES = 30;
 
-export const UPGRADES = {
+export const PURCHASES = {
+  inserat: {
+    name: "Inserat für 30 Tage",
+    description: "Dein Fahrzeug steht 30 Tage online",
+    amount: { private: 499, dealer: 699 },
+    lookupKey: { private: "caravamo-inserat-privat", dealer: "caravamo-inserat-haendler" },
+  },
   top: {
     name: "Top-Inserat",
     description: "14 Tage oben in den Suchergebnissen, gekennzeichnet als Top-Inserat",
-    amount: 1990,
-    lookupKey: "caravamo_upgrade_top",
+    amount: { private: 1990, dealer: 1990 },
+    lookupKey: { private: "caravamo-upgrade-top", dealer: "caravamo-upgrade-top" },
   },
   medien: {
     name: "Mehr Bilder und Video",
     description: "Bis zu 25 Bilder und ein Rundgang-Video für dieses Inserat",
-    amount: 990,
-    lookupKey: "caravamo_upgrade_medien",
-  },
-  verlaengerung: {
-    name: "Laufzeit verlängern",
-    description: "30 weitere Tage online, auch nach Ablauf",
-    amount: 990,
-    lookupKey: "caravamo_upgrade_verlaengerung",
+    amount: { private: 990, dealer: 990 },
+    lookupKey: { private: "caravamo-upgrade-medien", dealer: "caravamo-upgrade-medien" },
   },
 } as const;
-export type UpgradeId = keyof typeof UPGRADES;
-export const isUpgrade = (v: unknown): v is UpgradeId => typeof v === "string" && v in UPGRADES;
+export type PurchaseId = keyof typeof PURCHASES;
+export const isPurchase = (v: unknown): v is PurchaseId => typeof v === "string" && v in PURCHASES;
 
-export const DEALER_PLANS = {
-  starter: {
-    name: "Starter",
-    pitch: "Für kleine Bestände",
-    monthly: 4900,
-    yearly: 49000,
-    maxListings: 10 as number | null,
-    maxImages: 15,
-    features: ["Bis zu 10 aktive Fahrzeuge", "15 Bilder pro Fahrzeug", "Händlerprofil mit Kontakt und Impressum", "Anfragen im Dashboard und per E-Mail"],
-    lookup: { month: "caravamo_starter_month", year: "caravamo_starter_year" },
-  },
-  pro: {
-    name: "Pro",
-    pitch: "Für Handelsbetriebe mit eigenem Hof",
-    monthly: 12900,
-    yearly: 129000,
-    maxListings: 50 as number | null,
-    maxImages: 30,
-    features: ["Bis zu 50 aktive Fahrzeuge", "30 Bilder und ein Video pro Fahrzeug", "Volle Händlerseite mit Titelbild und Karte", "Anfragen im Dashboard und per E-Mail"],
-    lookup: { month: "caravamo_pro_month", year: "caravamo_pro_year" },
-  },
-  enterprise: {
-    name: "Enterprise",
-    pitch: "Für Handelsgruppen",
-    monthly: 29900,
-    yearly: 299000,
-    maxListings: null as number | null,
-    maxImages: 40,
-    features: ["Unbegrenzt aktive Fahrzeuge", "40 Bilder und ein Video pro Fahrzeug", "Volle Händlerseite mit Titelbild und Karte", "Vorgemerkt für den CSV- und XML-Import"],
-    lookup: { month: "caravamo_enterprise_month", year: "caravamo_enterprise_year" },
-  },
-} as const;
-export type PlanId = keyof typeof DEALER_PLANS;
-export type Interval = "month" | "year";
-export const isPlan = (v: unknown): v is PlanId => typeof v === "string" && v in DEALER_PLANS;
+/** Händler-Pakete nach Fahrzeugzahl, monatlich. */
+export const DEALER_PLANS = [
+  { id: "haendler-paket-3", vehicles: 3, amount: 2000 },
+  { id: "haendler-paket-5", vehicles: 5, amount: 3200 },
+  { id: "haendler-paket-10", vehicles: 10, amount: 6200 },
+  { id: "haendler-paket-20", vehicles: 20, amount: 12000 },
+  { id: "haendler-paket-30", vehicles: 30, amount: 17500 },
+  { id: "haendler-paket-40", vehicles: 40, amount: 22900 },
+  { id: "haendler-paket-100", vehicles: 100, amount: 53900 },
+  { id: "haendler-paket-200", vehicles: 200, amount: 102800 },
+] as const;
+export type PlanId = (typeof DEALER_PLANS)[number]["id"];
+export const getPlan = (id: string | null | undefined) => DEALER_PLANS.find((p) => p.id === id) ?? null;
+export const isPlan = (v: unknown): v is PlanId => DEALER_PLANS.some((p) => p.id === v);
+
+export const DEALER_FEATURES = [
+  "Eigene Händlerseite mit Logo, Titelbild, Öffnungszeiten und Karte",
+  "Bis zu 30 Bilder und ein Rundgang-Video pro Fahrzeug",
+  "Alle Anfragen im Dashboard und per E-Mail",
+  "Fahrzeuge jederzeit austauschen, solange das Kontingent reicht",
+];

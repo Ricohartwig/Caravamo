@@ -1,6 +1,6 @@
-// Erzeugt aus den GeoNames-PLZ-Dateien (CC BY 4.0) die kompakten Geodaten:
+// Erzeugt aus den GeoNames-PLZ-Dateien (CC BY 4.0) die kompakten Geodaten
 //   src/data/plz.json                                 (Ortsvorschlag + Umkreis-Mittelpunkt im Server)
-//   supabase/migrations/0002_postal_codes.sql         (Tabelle postal_codes)
+
 // Aufruf: node scripts/build-plz.mjs <ordner mit DE/ AT/ CH/ zipcodes.xx.csv>
 // Quelle: https://github.com/zauberware/postal-codes-json-xml-csv
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,7 +21,7 @@ function parseLine(line) {
 }
 
 const result = {};
-const rows = [];
+
 for (const country of ["DE", "AT", "CH"]) {
   const lines = readFileSync(`${dir}/${country}/zipcodes.${country.toLowerCase()}.csv`, "utf8").trim().split(/\r?\n/).slice(1).map(parseLine);
   const frequency = new Map();
@@ -39,12 +39,7 @@ for (const country of ["DE", "AT", "CH"]) {
     const lat = +(list.reduce((s, x) => s + x.lat, 0) / list.length).toFixed(3);
     const lng = +(list.reduce((s, x) => s + x.lng, 0) / list.length).toFixed(3);
     result[country][zip] = [best.place, lat, lng];
-    rows.push(`('${country}','${zip}','${best.place.replaceAll("'", "''")}',${lat},${lng})`);
   }
   console.log(country, Object.keys(result[country]).length);
 }
 writeFileSync("src/data/plz.json", JSON.stringify(result));
-let sql = "-- PLZ-Geodaten DE/AT/CH. Quelle: GeoNames (CC BY 4.0). Erzeugt mit scripts/build-plz.mjs\n";
-for (let i = 0; i < rows.length; i += 1000)
-  sql += `insert into public.postal_codes (country, postal_code, place, lat, lng) values\n${rows.slice(i, i + 1000).join(",\n")}\non conflict do nothing;\n`;
-writeFileSync("supabase/migrations/0002_postal_codes.sql", sql);

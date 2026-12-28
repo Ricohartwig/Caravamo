@@ -1,7 +1,7 @@
 "use client";
 import { SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Segmented, Select } from "@/components/ui/form";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -24,7 +24,8 @@ function useApply(filters: Filters) {
 /** Übernimmt Texteingaben erst mit Enter oder beim Verlassen des Feldes. */
 function CommitInput({ value, onCommit, ...props }: { value: string; onCommit: (v: string) => void } & Omit<React.ComponentProps<"input">, "value" | "onChange">) {
   const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
+  const [previous, setPrevious] = useState(value);
+  if (previous !== value) { setPrevious(value); setDraft(value); } // Filter wurde außerhalb geändert
   const commit = () => { if (draft.trim() !== value) onCommit(draft.trim()); };
   return <Input {...props} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } }} />;
 }

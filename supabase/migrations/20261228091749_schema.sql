@@ -17,15 +17,6 @@ create type public.inquiry_status as enum ('new', 'read', 'answered', 'archived'
 
 -- ---------------------------------------------------------------- Stammdaten
 
-create table public.postal_codes (
-  country public.country_code not null,
-  postal_code text not null,
-  place text not null,
-  lat double precision not null,
-  lng double precision not null,
-  primary key (country, postal_code)
-);
-
 create table public.exchange_rates (
   currency public.currency_code primary key,
   eur_per_unit numeric(12, 6) not null check (eur_per_unit > 0),
@@ -33,18 +24,14 @@ create table public.exchange_rates (
 );
 insert into public.exchange_rates (currency, eur_per_unit) values ('EUR', 1), ('CHF', 1.07);
 
--- Technische Limits je Händler-Paket. Preise und Texte liegen in src/config/plans.ts.
+-- Händler-Pakete nach Fahrzeugzahl. Die ID ist zugleich der Lookup-Key des Stripe-Preises; Preise stehen in src/config/plans.ts.
 create table public.plans (
   id text primary key,
-  max_active_listings integer,           -- null = unbegrenzt
-  max_images integer not null,
-  allows_video boolean not null,
-  full_showroom boolean not null
+  max_active_listings integer not null check (max_active_listings > 0)
 );
 insert into public.plans values
-  ('starter', 10, 15, false, false),
-  ('pro', 50, 30, true, true),
-  ('enterprise', null, 40, true, true);
+  ('haendler-paket-3', 3), ('haendler-paket-5', 5), ('haendler-paket-10', 10), ('haendler-paket-20', 20),
+  ('haendler-paket-30', 30), ('haendler-paket-40', 40), ('haendler-paket-100', 100), ('haendler-paket-200', 200);
 
 -- ---------------------------------------------------------------- Konten
 
@@ -92,11 +79,11 @@ create table public.subscriptions (
   stripe_subscription_id text not null unique,
   plan_id text not null references public.plans (id),
   status text not null,
-  billing_interval text not null default 'month' check (billing_interval in ('month', 'year')),
   current_period_end timestamptz,
   cancel_at_period_end boolean not null default false,
   updated_at timestamptz not null default now()
 );
+create index subscriptions_plan_idx on public.subscriptions (plan_id);
 
 -- ---------------------------------------------------------------- Inserate
 
@@ -149,11 +136,11 @@ create table public.listings (
   lat double precision,
   lng double precision,
 
-  max_images integer not null default 8,                       -- gilt für Privatinserate
-  allows_video boolean not null default false,                 -- gilt für Privatinserate
+  max_images integer not null default 8,                       -- Händlerinserate starten mit 30 (Trigger)
+  allows_video boolean not null default false,
   top_until timestamptz,
   published_at timestamptz,
-  expires_at timestamptz,
+  expires_at timestamptz,                                      -- gesetzt bei Einzelzahlung, null im Händler-Paket
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
 
@@ -193,12 +180,15 @@ create table public.listing_purchases (
   id uuid primary key default gen_random_uuid(),
   listing_id uuid references public.listings (id) on delete set null,
   user_id uuid references public.profiles (id) on delete set null,
-  upgrade text not null check (upgrade in ('top', 'medien', 'verlaengerung')),
+  upgrade text not null check (upgrade in ('inserat', 'top', 'medien')),
   stripe_session_id text not null unique,
   amount_total integer,
   currency text,
   created_at timestamptz not null default now()
 );
+
+create index listing_purchases_user_idx on public.listing_purchases (user_id);
+create index listing_purchases_listing_idx on public.listing_purchases (listing_id);
 
 create table public.inquiries (
   id uuid primary key default gen_random_uuid(),
@@ -214,6 +204,8 @@ create table public.inquiries (
   created_at timestamptz not null default now()
 );
 create index inquiries_recipient_idx on public.inquiries (recipient_id, created_at desc);
+create index inquiries_listing_idx on public.inquiries (listing_id);
+create index inquiries_dealer_idx on public.inquiries (dealer_id);
 create index inquiries_hash_idx on public.inquiries (sender_hash, created_at desc);
 
 create table public.favorites (
@@ -222,6 +214,8 @@ create table public.favorites (
   created_at timestamptz not null default now(),
   primary key (user_id, listing_id)
 );
+
+create index favorites_listing_idx on public.favorites (listing_id);
 
 -- Meldungen rechtswidriger Inhalte (Art. 16 DSA)
 create table public.reports (
@@ -233,6 +227,8 @@ create table public.reports (
   sender_hash text,
   created_at timestamptz not null default now()
 );
+
+create index reports_listing_idx on public.reports (listing_id);
 
 create table public.stripe_events (
   id text primary key,
@@ -264,20 +260,6 @@ language sql stable security definer set search_path = '' as $$
   where s.dealer_id = p_dealer and s.status in ('active', 'trialing', 'past_due')
 $$;
 
-create function public.listing_media_limits(p_listing uuid, out max_images integer, out allows_video boolean)
-language plpgsql stable security definer set search_path = '' as $$
-declare l public.listings; p public.plans;
-begin
-  select * into l from public.listings where id = p_listing;
-  if l.dealer_id is null then
-    max_images := l.max_images; allows_video := l.allows_video;
-  else
-    p := public.dealer_plan(l.dealer_id);
-    -- Ohne Abo können Händler Entwürfe mit dem Starter-Limit vorbereiten.
-    max_images := coalesce(p.max_images, 15); allows_video := coalesce(p.allows_video, false);
-  end if;
-end $$;
-
 -- ---------------------------------------------------------------- Trigger
 
 create function public.handle_new_user() returns trigger
@@ -304,7 +286,7 @@ create trigger on_auth_user_created after insert on auth.users
 
 create function public.listings_before_write() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare v_role public.user_role; v_place public.postal_codes;
+declare v_role public.user_role;
 begin
   if tg_op = 'INSERT' then
     -- Verkäuferart folgt immer dem Konto, nie den übermittelten Daten.
@@ -312,6 +294,8 @@ begin
     if v_role = 'dealer' then
       new.seller_type := 'dealer';
       select id into new.dealer_id from public.dealers where owner_id = new.owner_id;
+      new.max_images := 30;
+      new.allows_video := true;
     else
       new.seller_type := 'private';
       new.dealer_id := null;
@@ -319,11 +303,6 @@ begin
   end if;
   if new.slug is null and new.make <> '' and new.model <> '' then
     new.slug := public.slugify(new.make || ' ' || new.model) || '-' || left(replace(new.id::text, '-', ''), 8);
-  end if;
-  if tg_op = 'INSERT' or new.postal_code is distinct from old.postal_code or new.country is distinct from old.country then
-    select * into v_place from public.postal_codes where country = new.country and postal_code = new.postal_code;
-    new.lat := v_place.lat; new.lng := v_place.lng;
-    if new.city = '' then new.city := coalesce(v_place.place, ''); end if;
   end if;
   if new.price is null then new.price_eur := null;
   else
@@ -337,12 +316,7 @@ create trigger listings_before_write before insert or update on public.listings
 
 create function public.dealers_before_write() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare v_place public.postal_codes;
 begin
-  if tg_op = 'INSERT' or new.postal_code is distinct from old.postal_code or new.country is distinct from old.country then
-    select * into v_place from public.postal_codes where country = new.country and postal_code = new.postal_code;
-    new.lat := v_place.lat; new.lng := v_place.lng;
-  end if;
   -- Geänderte Firmendaten müssen neu geprüft werden.
   if tg_op = 'UPDATE' and old.verification = 'verified' and new.verification = 'verified'
      and (new.legal_name, new.vat_id, new.register_entry) is distinct from (old.legal_name, old.vat_id, old.register_entry) then
@@ -356,15 +330,15 @@ create trigger dealers_before_write before insert or update on public.dealers
 
 create function public.listing_media_guard() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare v_limits record; v_count integer;
+declare l public.listings; v_count integer;
 begin
   perform pg_advisory_xact_lock(hashtextextended('media:' || new.listing_id::text, 0));
-  select * into v_limits from public.listing_media_limits(new.listing_id);
+  select * into l from public.listings where id = new.listing_id;
   select count(*) into v_count from public.listing_media where listing_id = new.listing_id and kind = new.kind;
-  if new.kind = 'image' and v_count >= v_limits.max_images then
+  if new.kind = 'image' and v_count >= l.max_images then
     raise exception 'image_limit_reached' using errcode = 'P0001';
   end if;
-  if new.kind = 'video' and (not v_limits.allows_video or v_count >= 1) then
+  if new.kind = 'video' and (not l.allows_video or v_count >= 1) then
     raise exception 'video_not_allowed' using errcode = 'P0001';
   end if;
   return new;
@@ -373,60 +347,64 @@ create trigger listing_media_guard before insert on public.listing_media
   for each row execute function public.listing_media_guard();
 
 -- ---------------------------------------------------------------- Inserat veröffentlichen, pausieren, verkaufen
+-- Alle Funktionen ab hier ruft nur der Server auf (service_role), nachdem er den Nutzer geprüft hat.
 
-create function public.set_listing_status(p_listing uuid, p_status public.listing_status) returns public.listing_status
-language plpgsql security definer set search_path = '' as $$
-declare l public.listings; d public.dealers; p public.plans; v_active integer;
+-- Meldet, was zum Veröffentlichen fehlt. null = vollständig.
+create function public.listing_problem(p_listing uuid, p_user uuid) returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare l public.listings; d public.dealers;
 begin
-  select * into l from public.listings where id = p_listing and owner_id = auth.uid() for update;
-  if not found then raise exception 'not_found' using errcode = 'P0001'; end if;
-
-  if p_status in ('paused', 'sold') then
-    if p_status = 'paused' and l.status <> 'active' then raise exception 'not_active' using errcode = 'P0001'; end if;
-    update public.listings set status = p_status where id = p_listing;
-    return p_status;
-  elsif p_status <> 'active' then
-    raise exception 'invalid_status' using errcode = 'P0001';
-  end if;
-
-  if l.status = 'active' then return 'active'; end if;
+  select * into l from public.listings where id = p_listing and owner_id = p_user;
+  if not found then return 'not_found'; end if;
   if l.category is null or l.make = '' or l.model = '' or l.title = '' or l.price is null or l.gvw_kg is null
      or l.sleeps is null or l.length_cm is null or (l.condition = 'gebraucht' and l.first_registration is null) then
-    raise exception 'incomplete' using errcode = 'P0001';
+    return 'incomplete';
   end if;
-  if l.lat is null then raise exception 'unknown_postal_code' using errcode = 'P0001'; end if;
-  if not exists (select 1 from public.listing_media where listing_id = p_listing and kind = 'image') then
-    raise exception 'image_required' using errcode = 'P0001';
-  end if;
-
-  perform pg_advisory_xact_lock(hashtextextended('publish:' || l.owner_id::text, 0));
-
+  if l.lat is null then return 'unknown_postal_code'; end if;
+  if not exists (select 1 from public.listing_media where listing_id = p_listing and kind = 'image') then return 'image_required'; end if;
   if l.dealer_id is not null then
     select * into d from public.dealers where id = l.dealer_id;
     if d.legal_name = '' or d.street = '' or d.postal_code = '' or d.city = '' or d.email = '' or d.phone = '' then
-      raise exception 'imprint_required' using errcode = 'P0001';
+      return 'imprint_required';
     end if;
-    p := public.dealer_plan(l.dealer_id);
-    if p.id is null then raise exception 'subscription_required' using errcode = 'P0001'; end if;
-    select count(*) into v_active from public.listings where dealer_id = l.dealer_id and status = 'active';
-    if p.max_active_listings is not null and v_active >= p.max_active_listings then
-      raise exception 'quota_reached' using errcode = 'P0001';
-    end if;
-    update public.listings set status = 'active', published_at = coalesce(published_at, now()), expires_at = null where id = p_listing;
-  else
-    -- Abgelaufene Privatinserate gehen nur über die bezahlte Verlängerung wieder online.
-    if l.expires_at is not null and l.expires_at <= now() then raise exception 'extension_required' using errcode = 'P0001'; end if;
-    select count(*) into v_active from public.listings where owner_id = l.owner_id and status = 'active';
-    if v_active >= 3 then raise exception 'private_quota_reached' using errcode = 'P0001'; end if;
-    update public.listings set status = 'active', published_at = coalesce(published_at, now()),
-      expires_at = coalesce(expires_at, now() + interval '30 days') where id = p_listing;
   end if;
-  return 'active';
+  return null;
 end $$;
 
--- ---------------------------------------------------------------- Nur für den Server (Stripe-Webhook, Cron)
+create function public.set_listing_status(p_listing uuid, p_user uuid, p_status public.listing_status) returns public.listing_status
+language plpgsql security definer set search_path = '' as $$
+declare l public.listings; p public.plans; v_active integer; v_problem text;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('publish:' || p_user::text, 0));
+  select * into l from public.listings where id = p_listing and owner_id = p_user for update;
+  if not found then raise exception 'not_found' using errcode = 'P0001'; end if;
 
-create function public.apply_listing_upgrade(p_listing uuid, p_user uuid, p_upgrade text, p_session text, p_amount integer, p_currency text)
+  if p_status = 'paused' then
+    if l.status <> 'active' then raise exception 'not_active' using errcode = 'P0001'; end if;
+  elsif p_status = 'active' then
+    if l.status = 'active' then return 'active'; end if;
+    v_problem := public.listing_problem(p_listing, p_user);
+    if v_problem is not null then raise exception '%', v_problem using errcode = 'P0001'; end if;
+    -- Einzeln bezahlte Inserate laufen unabhängig vom Paket bis zu ihrem Ablaufdatum.
+    if l.expires_at is null or l.expires_at <= now() then
+      if l.dealer_id is null then raise exception 'payment_required' using errcode = 'P0001'; end if;
+      p := public.dealer_plan(l.dealer_id);
+      if p.id is null then raise exception 'subscription_required' using errcode = 'P0001'; end if;
+      select count(*) into v_active from public.listings where dealer_id = l.dealer_id and status = 'active' and expires_at is null;
+      if v_active >= p.max_active_listings then raise exception 'quota_reached' using errcode = 'P0001'; end if;
+      update public.listings set expires_at = null where id = p_listing;
+    end if;
+    update public.listings set published_at = coalesce(published_at, now()) where id = p_listing;
+  elsif p_status <> 'sold' then
+    raise exception 'invalid_status' using errcode = 'P0001';
+  end if;
+  update public.listings set status = p_status where id = p_listing;
+  return p_status;
+end $$;
+
+-- ---------------------------------------------------------------- Stripe-Webhook und Cron
+
+create function public.apply_listing_purchase(p_listing uuid, p_user uuid, p_upgrade text, p_session text, p_amount integer, p_currency text)
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
   -- Doppelt zugestellte Webhooks ändern nichts.
@@ -437,18 +415,21 @@ begin
     update public.listings set top_until = greatest(coalesce(top_until, now()), now()) + interval '14 days' where id = p_listing;
   elsif p_upgrade = 'medien' then
     update public.listings set max_images = 25, allows_video = true where id = p_listing;
-  elsif p_upgrade = 'verlaengerung' then
-    update public.listings set
-      expires_at = greatest(coalesce(expires_at, now()), now()) + interval '30 days',
-      status = case when status = 'expired' then 'active'::public.listing_status else status end
-    where id = p_listing;
+  elsif p_upgrade = 'inserat' then
+    -- 30 Tage Laufzeit; eine zweite Zahlung vor Ablauf verlängert.
+    update public.listings set expires_at = greatest(coalesce(expires_at, now()), now()) + interval '30 days' where id = p_listing;
+    -- Wurde das Inserat während der Zahlung unvollständig, bleibt es Entwurf und die Laufzeit erhalten.
+    if public.listing_problem(p_listing, p_user) is null then
+      update public.listings set status = 'active', published_at = coalesce(published_at, now())
+      where id = p_listing and status in ('draft', 'expired', 'paused');
+    end if;
   end if;
   return true;
 end $$;
 
-create function public.sync_dealer_subscription(p_dealer uuid, p_subscription text, p_plan text, p_status text, p_interval text, p_period_end timestamptz, p_cancel boolean)
+create function public.sync_dealer_subscription(p_dealer uuid, p_subscription text, p_plan text, p_status text, p_period_end timestamptz, p_cancel boolean)
 returns integer language plpgsql security definer set search_path = '' as $$
-declare p public.plans; v_limit integer; v_paused integer := 0;
+declare p public.plans; v_paused integer;
 begin
   -- Ein verspätetes Ende eines alten Abos darf ein neues, laufendes Abo nicht überschreiben.
   if p_status not in ('active', 'trialing', 'past_due') and exists (
@@ -456,19 +437,18 @@ begin
       and status in ('active', 'trialing', 'past_due')) then
     return 0;
   end if;
-  insert into public.subscriptions values (p_dealer, p_subscription, p_plan, p_status, p_interval, p_period_end, p_cancel, now())
+  insert into public.subscriptions (dealer_id, stripe_subscription_id, plan_id, status, current_period_end, cancel_at_period_end)
+  values (p_dealer, p_subscription, p_plan, p_status, p_period_end, p_cancel)
   on conflict (dealer_id) do update set stripe_subscription_id = excluded.stripe_subscription_id, plan_id = excluded.plan_id,
-    status = excluded.status, billing_interval = excluded.billing_interval, current_period_end = excluded.current_period_end,
+    status = excluded.status, current_period_end = excluded.current_period_end,
     cancel_at_period_end = excluded.cancel_at_period_end, updated_at = now();
 
   p := public.dealer_plan(p_dealer);
-  v_limit := case when p.id is null then 0 else p.max_active_listings end;
-  if v_limit is not null then
-    -- Bei Downgrade oder Kündigung bleiben die ältesten Inserate online, der Rest wird pausiert (nicht gelöscht).
-    update public.listings set status = 'paused' where id in (
-      select id from public.listings where dealer_id = p_dealer and status = 'active' order by published_at, id offset v_limit);
-    get diagnostics v_paused = row_count;
-  end if;
+  -- Bei kleinerem Paket oder Kündigung bleiben die ältesten Inserate online, der Rest wird pausiert (nicht gelöscht).
+  update public.listings set status = 'paused' where id in (
+    select id from public.listings where dealer_id = p_dealer and status = 'active' and expires_at is null
+    order by published_at, id offset coalesce(p.max_active_listings, 0));
+  get diagnostics v_paused = row_count;
   return v_paused;
 end $$;
 
@@ -541,7 +521,6 @@ $$;
 
 -- ---------------------------------------------------------------- Rechte und Row Level Security
 
-alter table public.postal_codes enable row level security;
 alter table public.exchange_rates enable row level security;
 alter table public.plans enable row level security;
 alter table public.profiles enable row level security;
@@ -561,26 +540,24 @@ grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to service_role;
 grant execute on all functions in schema public to service_role;
 
-grant select on public.postal_codes, public.exchange_rates, public.plans, public.dealers, public.listings, public.listing_media to anon, authenticated;
+grant select on public.exchange_rates, public.plans, public.dealers, public.listings, public.listing_media to anon, authenticated;
 grant select on public.profiles, public.subscriptions, public.listing_purchases to authenticated;
 -- sender_hash bleibt auch für Empfänger unsichtbar
 grant select (id, recipient_id, listing_id, dealer_id, sender_name, sender_email, sender_phone, message, status, created_at) on public.inquiries to authenticated;
 grant select, insert, delete on public.favorites to authenticated;
 grant update (display_name, phone) on public.profiles to authenticated;
-grant update (name, description, street, postal_code, city, country, phone, whatsapp, email, website, opening_hours,
+grant update (name, description, street, postal_code, city, country, lat, lng, phone, whatsapp, email, website, opening_hours,
   legal_name, legal_representative, register_entry, vat_id, supervisory_authority) on public.dealers to authenticated;
 grant insert (owner_id, title, category, condition, make, model, base_vehicle, first_registration, mileage_km, power_kw, gearbox, fuel,
   emission_class, previous_owners, gvw_kg, mass_kg, sleeps, seats, length_cm, width_cm, height_cm, beds, features, hu_until, gas_until,
-  description, price, currency, negotiable, vat_deductible, postal_code, city, country) on public.listings to authenticated;
+  description, price, currency, negotiable, vat_deductible, postal_code, city, country, lat, lng) on public.listings to authenticated;
 grant update (title, category, condition, make, model, base_vehicle, first_registration, mileage_km, power_kw, gearbox, fuel,
   emission_class, previous_owners, gvw_kg, mass_kg, sleeps, seats, length_cm, width_cm, height_cm, beds, features, hu_until, gas_until,
-  description, price, currency, negotiable, vat_deductible, postal_code, city, country) on public.listings to authenticated;
+  description, price, currency, negotiable, vat_deductible, postal_code, city, country, lat, lng) on public.listings to authenticated;
 grant delete on public.listings to authenticated;
 grant update (status) on public.inquiries to authenticated;
 grant execute on function public.search_listings(jsonb, text, integer, integer), public.distance_km(double precision, double precision, double precision, double precision) to anon, authenticated;
-grant execute on function public.set_listing_status(uuid, public.listing_status), public.listing_media_limits(uuid) to authenticated;
 
-create policy "Stammdaten lesen" on public.postal_codes for select using (true);
 create policy "Kurse lesen" on public.exchange_rates for select using (true);
 create policy "Pakete lesen" on public.plans for select using (true);
 

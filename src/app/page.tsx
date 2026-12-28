@@ -4,7 +4,7 @@ import { HeroSearch } from "@/components/market/hero-search";
 import { ListingCard } from "@/components/market/listing-card";
 import { Button } from "@/components/ui/button";
 import { VerifiedMark } from "@/components/ui/badge";
-import { DEALER_PLANS, PRIVATE_BASE } from "@/config/plans";
+import { DEALER_PLANS, PRIVATE_IMAGES, PURCHASES, RUNTIME_DAYS } from "@/config/plans";
 import { getDealers, searchListings } from "@/lib/data/market";
 import { parseFilters, searchHref } from "@/lib/filters";
 import { cents, plural } from "@/lib/format";
@@ -90,12 +90,12 @@ export default async function Home() {
         <div className="container-page grid gap-10 py-16 md:grid-cols-2 md:gap-0 md:divide-x">
           <div className="md:pr-12">
             <h2 className="text-3xl">Privat verkaufen</h2>
-            <p className="mt-3 max-w-md">Dein Inserat steht {PRIVATE_BASE.durationDays} Tage kostenlos online, mit bis zu {PRIVATE_BASE.maxImages} Bildern. Extras wie mehr Bilder, Video oder eine Top-Platzierung buchst du nur, wenn du sie brauchst.</p>
-            <Button asChild variant="accent" className="mt-5"><Link href="/konto/inserate/neu">Kostenlos inserieren</Link></Button>
+            <p className="mt-3 max-w-md">Für {cents(PURCHASES.inserat.amount.private)} steht dein Fahrzeug {RUNTIME_DAYS} Tage online, mit bis zu {PRIVATE_IMAGES} Bildern. Den Entwurf legst du kostenlos an und bezahlst erst beim Veröffentlichen.</p>
+            <Button asChild variant="accent" className="mt-5"><Link href="/konto/inserate/neu">Fahrzeug inserieren</Link></Button>
           </div>
           <div className="md:pl-12">
             <h2 className="text-3xl">Als Händler verkaufen</h2>
-            <p className="mt-3 max-w-md">Schauraum mit eigener Adresse, Bestandsverwaltung und Anfragen an einem Ort. Ab {cents(DEALER_PLANS.starter.monthly)} im Monat zzgl. MwSt., monatlich kündbar.</p>
+            <p className="mt-3 max-w-md">Schauraum mit eigener Adresse, Bestandsverwaltung und Anfragen an einem Ort. Ab {cents(DEALER_PLANS[0].amount)} im Monat inkl. MwSt.</p>
             <Button asChild className="mt-5"><Link href="/preise#haendler">Pakete vergleichen</Link></Button>
           </div>
         </div>

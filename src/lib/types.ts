@@ -1,5 +1,5 @@
 import type { Bed, Category, Condition, Country, Currency, Feature, Fuel, Gearbox } from "./vehicle";
-import type { Interval, PlanId } from "@/config/plans";
+import type { PlanId } from "@/config/plans";
 
 export type ListingStatus = "draft" | "active" | "paused" | "expired" | "sold";
 export type SellerType = "private" | "dealer";
@@ -96,7 +96,7 @@ export type Inquiry = {
   createdAt: string;
 };
 
-export type Subscription = { plan: PlanId; status: string; interval: Interval; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean };
+export type Subscription = { plan: PlanId; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean };
 
 export type Account = {
   id: string;

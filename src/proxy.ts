@@ -9,15 +9,16 @@ export async function proxy(request: NextRequest) {
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
+      setAll: (list, headers) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        Object.entries(headers ?? {}).forEach(([k, v]) => response.headers.set(k, v));
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
-  if (!data.user && request.nextUrl.pathname.startsWith("/konto")) {
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims && request.nextUrl.pathname.startsWith("/konto")) {
     const url = new URL("/anmelden", request.url);
     url.searchParams.set("weiter", request.nextUrl.pathname);
     return NextResponse.redirect(url);

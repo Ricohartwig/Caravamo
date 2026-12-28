@@ -91,7 +91,7 @@ export const demoListings: Listing[] = seeds.map((s, i) => {
     beds: s.beds, features: s.x, huUntil: `${nextYear}-${String((i % 9) + 3).padStart(2, "0")}-01`, gasUntil: i % 5 === 3 ? null : `${nextYear}-${String((i % 9) + 3).padStart(2, "0")}-01`,
     description: s.text, price: s.price, currency: country === "CH" ? "CHF" : "EUR", priceEur: country === "CH" ? Math.round(s.price * EUR_PER_CHF) : s.price,
     negotiable: s.neg ?? false, vatDeductible: Boolean(d && s.vat), postalCode: s.plz, city: geo?.place ?? "", country, lat: geo?.lat ?? null, lng: geo?.lng ?? null,
-    maxImages: 8, allowsVideo: false, topUntil: s.top ? new Date(Date.now() + 10 * DAY).toISOString() : null, publishedAt: published,
+    maxImages: d ? 30 : 8, allowsVideo: Boolean(d), topUntil: s.top ? new Date(Date.now() + 10 * DAY).toISOString() : null, publishedAt: published,
     expiresAt: d ? null : new Date(Date.now() + (28 - i) * DAY).toISOString(), updatedAt: published, media,
   };
 });
@@ -99,7 +99,7 @@ export const demoListings: Listing[] = seeds.map((s, i) => {
 /** Das Demo-Konto zeigt das Dashboard des ersten Beispielhändlers. */
 export const demoAccount: Account = {
   id: "demo-user", email: "demo@example.org", name: "Demo-Konto", phone: "", role: "dealer", dealer: demoDealers[0],
-  subscription: { plan: "pro", status: "active", interval: "month", currentPeriodEnd: new Date(Date.now() + 19 * DAY).toISOString(), cancelAtPeriodEnd: false },
+  subscription: { plan: "haendler-paket-10", status: "active", currentPeriodEnd: new Date(Date.now() + 19 * DAY).toISOString(), cancelAtPeriodEnd: false },
   hasBillingProfile: false,
 };
 

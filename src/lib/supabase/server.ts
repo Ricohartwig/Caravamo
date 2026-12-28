@@ -33,6 +33,7 @@ export function adminClient() {
 
 export async function getUser() {
   const supabase = await userClient();
-  const { data } = await supabase.auth.getUser();
-  return { supabase, user: data.user };
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  return { supabase, user: claims ? { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" } : null };
 }
