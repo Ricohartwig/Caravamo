@@ -28,7 +28,7 @@ ${m.facts?.some(([, v]) => v) ? p(m.facts.filter(([, v]) => v).map(([k, v]) => `
 ${m.button ? `<p style="margin:24px 0 0"><a href="${esc(url!)}" style="display:inline-block;background:#f0a51f;color:#16242f;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:6px">${esc(m.button.label)}</a></p>` : ""}
 </td></tr></table><p style="max-width:600px;margin:16px auto 0;font-size:13px;color:#536673;text-align:center">${site.name}, <a href="${SITE_URL}/impressum" style="color:#536673">Impressum</a></p></body></html>`;
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(`${process.env.RESEND_API_URL || "https://api.resend.com"}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": m.key.slice(0, 256) },
       body: JSON.stringify({ from, to: [m.to], subject: m.subject, html, text, ...(m.replyTo ? { reply_to: m.replyTo } : {}) }),

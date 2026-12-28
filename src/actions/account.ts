@@ -8,6 +8,7 @@ import { getAccount, hasActivePlan } from "@/lib/data/account";
 import { validateDraft, type Draft, type DraftErrors } from "@/lib/draft";
 import { isDemo, MEDIA_URL, SITE_URL } from "@/lib/env";
 import { findPostalCode } from "@/lib/geo";
+import { revalidateMarket } from "@/lib/revalidate";
 import { deleteObjects, deleteVideo } from "@/lib/storage";
 import { ensureCustomer, priceId, stripe, stripeReady } from "@/lib/stripe";
 import { adminClient, getUser } from "@/lib/supabase/server";
@@ -28,8 +29,7 @@ const explain = (message: string) => PROBLEMS[Object.keys(PROBLEMS).find((k) => 
 const isId = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 
 function refresh(slug?: string | null) {
-  if (slug) revalidatePath(`/fahrzeug/${slug}`);
-  revalidatePath("/");
+  revalidateMarket(slug);
   revalidatePath("/konto", "layout");
 }
 
@@ -188,6 +188,7 @@ export async function deleteAccount(_: FormResult | null, form: FormData): Promi
   const own = (u: string | null | undefined) => (u && MEDIA_URL && u.startsWith(`${MEDIA_URL}/`) ? u.slice(MEDIA_URL.length + 1) : null);
   await deleteObjects([...(media ?? []).flatMap((m) => [m.object_key, m.thumb_key]), own(account.dealer?.logoUrl), own(account.dealer?.coverUrl)]);
   await Promise.all((media ?? []).filter((m) => m.video_id).map((m) => deleteVideo(m.video_id)));
+  revalidateMarket();
   await (await getUser()).supabase.auth.signOut();
   redirect("/?konto=geloescht");
 }

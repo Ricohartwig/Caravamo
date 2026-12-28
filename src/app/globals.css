@@ -5,9 +5,9 @@
  * Schrift: Barlow, angelehnt an Straßen- und Kennzeichenschriften. Semi Condensed für Überschriften und Maße.
  * Die Variablennamen folgen shadcn/ui, damit sich weitere Bausteine direkt ergänzen lassen.
  */
-@theme {
-  --font-sans: "Barlow", "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Barlow Semi Condensed", "Barlow", Arial, sans-serif;
+@theme inline {
+  --font-sans: var(--font-barlow), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-barlow-semi), var(--font-barlow), Arial, sans-serif;
 
   --color-background: #ffffff;
   --color-foreground: #16242f;
@@ -67,4 +67,12 @@
 .prose-legal h3 { font-size: 1.15rem; margin: 1.4rem 0 0.4rem; }
 .prose-legal p, .prose-legal ul { margin: 0.6rem 0; }
 .prose-legal ul { list-style: disc; padding-left: 1.3rem; }
+.prose-guide ol { list-style: decimal; padding-left: 1.4rem; margin: 0.6rem 0; }
+.prose-guide li { margin: 0.35rem 0; }
+.prose-guide h2 { font-size: 1.75rem; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+.table-wrap table { width: 100%; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { text-align: left; padding: 0.6rem 0.8rem 0.6rem 0; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.table-wrap thead th { font-weight: 500; color: var(--color-muted-foreground); }
+.table-wrap tbody th { font-weight: 600; white-space: nowrap; }
 .prose-legal a { text-decoration: underline; text-underline-offset: 3px; }

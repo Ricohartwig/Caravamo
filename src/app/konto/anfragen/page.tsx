@@ -1,6 +1,8 @@
 import { InquiryItem } from "@/components/account/inquiry-item";
 import { getMyInquiries, requireAccount } from "@/lib/data/account";
 
+export const metadata = { title: "Anfragen" };
+
 export default async function Inquiries() {
   await requireAccount("/konto/anfragen");
   const all = await getMyInquiries();

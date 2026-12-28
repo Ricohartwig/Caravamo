@@ -1,7 +1,7 @@
-import { revalidatePath } from "next/cache";
 import { isDemo } from "@/lib/env";
 import { sendMail } from "@/lib/email";
 import { day } from "@/lib/format";
+import { revalidateMarket } from "@/lib/revalidate";
 import { adminClient } from "@/lib/supabase/server";
 
 /** Läuft täglich über Vercel Cron: abgelaufene Inserate, Erinnerungen, Wechselkurs, alte Daten. */
@@ -35,6 +35,6 @@ export async function GET(request: Request) {
   await db.from("inquiries").update({ sender_hash: null }).lt("created_at", week).not("sender_hash", "is", null);
   await db.from("reports").update({ sender_hash: null }).lt("created_at", week).not("sender_hash", "is", null);
   await db.from("stripe_events").delete().lt("processed_at", new Date(Date.now() - 60 * 86_400_000).toISOString());
-  revalidatePath("/");
+  revalidateMarket();
   return Response.json(result);
 }

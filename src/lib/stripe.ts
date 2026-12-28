@@ -6,7 +6,9 @@ export const stripeReady = Boolean(process.env.STRIPE_SECRET_KEY);
 let client: Stripe | null = null;
 export function stripe() {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error("STRIPE_SECRET_KEY fehlt.");
-  return (client ??= new Stripe(process.env.STRIPE_SECRET_KEY));
+  // STRIPE_TEST_PORT leitet die Aufrufe im automatischen Test auf einen lokalen Ersatz um.
+  const test = process.env.STRIPE_TEST_PORT ? { host: "127.0.0.1", port: Number(process.env.STRIPE_TEST_PORT), protocol: "http" as const } : {};
+  return (client ??= new Stripe(process.env.STRIPE_SECRET_KEY, test));
 }
 
 /** Preise werden über Lookup-Keys gefunden, damit Sandbox und Live ohne Code-Änderung funktionieren. */

@@ -25,13 +25,13 @@ const FIELDS: (keyof Draft)[][] = [
 ];
 const MAKES = ["Adria", "Bürstner", "Carado", "Challenger", "Chausson", "Clever", "Concorde", "Dethleffs", "Eura Mobil", "Fendt", "Font Vendôme", "Ford", "Frankia", "Globecar", "Hobby", "Hymer", "Itineo", "Kabe", "Karmann-Mobil", "Knaus", "La Strada", "LMC", "Malibu", "McLouis", "Mercedes-Benz", "Mobilvetta", "Mooveo", "Morelo", "Niesmann+Bischoff", "Pilote", "Pössl", "Rapido", "Roller Team", "Sunlight", "Tabbert", "T@B", "VW", "Weinsberg", "Westfalia", "Wilk"];
 
-export function Wizard({ listing, seller, dealer, paid, canPublishWithPlan }: { listing: Listing | null; seller: "private" | "dealer"; dealer: Listing["dealer"]; paid: boolean; canPublishWithPlan: boolean }) {
+export function Wizard({ listing, seller, dealer, paid, canPublishWithPlan, initialStep = 0 }: { initialStep?: number; listing: Listing | null; seller: "private" | "dealer"; dealer: Listing["dealer"]; paid: boolean; canPublishWithPlan: boolean }) {
   const router = useRouter();
   const [id, setId] = useState(listing?.id ?? null);
   const [draft, setDraft] = useState<Draft>(() => toDraft(listing));
   const [media, setMedia] = useState<Media[]>(listing?.media ?? []);
   const [errors, setErrors] = useState<DraftErrors>({});
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(initialStep);
   const [saving, setSaving] = useState(false);
   const [pending, start] = useTransition();
   const [savedDraft, setSavedDraft] = useState(() => JSON.stringify(toDraft(listing)));
@@ -71,11 +71,18 @@ export function Wizard({ listing, seller, dealer, paid, canPublishWithPlan }: { 
       return null;
     }
     setSavedDraft(JSON.stringify(draft));
-    if (!id && r.id) { setId(r.id); window.history.replaceState(null, "", `/konto/inserate/${r.id}`); }
+    if (r.id) setId(r.id);
     return r.id ?? id;
   }
   const show = (n: number) => { setStep(n); requestAnimationFrame(() => { window.scrollTo({ top: 0 }); heading.current?.focus({ preventScroll: true }); }); };
-  const goto = async (n: number) => { if (n === step) return; if (step === 0 && !draft.category) { setErrors({ category: "Bitte wähl den Fahrzeugtyp." }); return; } if (await save()) show(n); };
+  const goto = async (n: number) => {
+    if (n === step) return;
+    if (step === 0 && !draft.category) { setErrors({ category: "Bitte wähl den Fahrzeugtyp." }); return; }
+    const isNew = !id && !isDemo, saved = await save();
+    if (!saved) return;
+    // Beim ersten Speichern bekommt der Entwurf seine eigene Adresse. Die Seite lädt ihn dort neu und öffnet den gewünschten Schritt.
+    if (isNew) router.replace(`/konto/inserate/${saved}?schritt=${n + 1}`); else show(n);
+  };
   const finish = () => start(async () => {
     const current = await save();
     if (!current) return;
@@ -191,7 +198,7 @@ export function Wizard({ listing, seller, dealer, paid, canPublishWithPlan }: { 
         )}
 
         {step === 3 && <div className="mt-5"><p className="mb-4 text-muted-foreground">Am besten wirken Tageslicht und eine Ansicht schräg von vorn. Danach: Wohnraum, Bett, Küche, Bad und Mängel.</p><MediaEditor listingId={isDemo ? null : id} media={media} onChange={setMedia} maxImages={listing?.maxImages ?? (seller === "dealer" ? 30 : 8)} allowsVideo={listing?.allowsVideo ?? seller === "dealer"} ensureSaved={save} />
-          {seller === "private" && !isDemo && id && !(listing?.allowsVideo) && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted px-4 py-3"><span>Du brauchst mehr als 8 Bilder oder ein Video?</span><PurchaseButton listingId={id} purchase="medien" seller={seller} label="Extra ansehen" before={save} /></div>}</div>}
+          {seller === "private" && !isDemo && id && !(listing?.allowsVideo) && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted px-4 py-3"><span>Du brauchst mehr als 8 Bilder?</span><PurchaseButton listingId={id} purchase="medien" seller={seller} label="Extra ansehen" before={save} /></div>}</div>}
 
         {step === 4 && (
           <div className="mt-5 grid gap-5">

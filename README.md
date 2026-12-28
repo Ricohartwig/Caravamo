@@ -11,7 +11,11 @@ cp .env.example .env.local   # leer lassen = Demo-Modus mit erfundenen Fahrzeuge
 npm run dev
 ```
 
-`npm run typecheck`, `npm run lint` und `npm run test:db` prüfen Typen, Stil und Datenbankregeln (braucht lokales Postgres).
+| Befehl | Prüft |
+| --- | --- |
+| `npm run typecheck`, `npm run lint` | Typen und Stil |
+| `npm run test:db` | Zugriffsregeln, Kontingente und Suche in einer lokalen Postgres-Datenbank |
+| `npm run test:e2e` | den ganzen Ablauf im Browser: Registrierung, Upload, Zahlung, Anfrage, Händlerpaket, Löschung. Braucht lokales Postgres und `CHROME_PATH`, alle anderen Dienste werden nachgestellt |
 
 ## Einrichtung
 
@@ -32,8 +36,15 @@ Danach neu deployen, weil `NEXT_PUBLIC_*` beim Build eingesetzt wird.
    - Kundenportal: Kündigung zum Periodenende und Wechsel zwischen den acht Paketen erlauben.
    - Umsatzsteuer mit der Steuerberatung klären, dann Stripe Tax einrichten und `STRIPE_AUTOMATIC_TAX=1` setzen.
 4. **Resend**: Domain `caravamo.de` verifizieren, API-Key mit reinem Senderecht anlegen.
-5. **Bunny Stream** (optional): Library in der EU anlegen, erlaubte Domain eintragen. Ohne Bunny ist der Video-Upload ausgeblendet. Dann auch „Video“ aus den Leistungen in `src/config/plans.ts` streichen.
+5. **Bunny Stream** (optional): Library in der EU anlegen, erlaubte Domain eintragen. Ohne Bunny ist der Video-Upload ausgeblendet. Texte und Pakete passen sich automatisch an.
 6. **Recht**: `OPERATOR_*` für das Impressum ausfüllen. AGB, Datenschutz und Impressum prüfen lassen, danach `LEGAL_APPROVED=1`.
+
+## Suchmaschinen
+
+- Im Demo-Modus ist die Seite für Google gesperrt. Mit verbundener Datenbank fällt die Sperre auf der Produktionsdomain weg, Vorschauen bleiben gesperrt.
+- Nach dem Start: Domain in der Google Search Console anmelden und `https://caravamo.de/sitemap.xml` einreichen, ebenso in den Bing Webmaster Tools.
+- Indexiert werden Themenseiten (`/wohnmobile/…`, `/wohnwagen`), Marken ab zwei Fahrzeugen, Fahrzeuge, Händler und Ratgeber. Filterkombinationen unter `/suche` nicht.
+- Ratgeber zu Rechtsthemen (Führerschein, Gasprüfung) mindestens halbjährlich prüfen und `updated` anpassen.
 
 ## Betrieb
 
@@ -50,6 +61,7 @@ Danach neu deployen, weil `NEXT_PUBLIC_*` beim Build eingesetzt wird.
 | `src/actions` | Serverfunktionen für Formulare |
 | `src/lib/data` | Datenzugriff, trennt Demo und Supabase |
 | `src/lib/drawings` | Fahrzeug- und Grundrisszeichnungen |
+| `src/content` | Texte der Themenseiten und des Ratgebers. Ein neuer Eintrag erscheint automatisch in Sitemap und Navigation |
 | `src/config` | Preise und Betreiberangaben |
 | `supabase` | Migrationen, Tests, E-Mail-Vorlagen |
 

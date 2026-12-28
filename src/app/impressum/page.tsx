@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Legal } from "@/components/layout/legal";
 import { Notice } from "@/components/ui/badge";
 import { operatorComplete, site } from "@/config/site";
-export const metadata: Metadata = { title: "Impressum", alternates: { canonical: "/impressum" } };
+export const metadata: Metadata = { title: "Impressum", description: "Anbieterkennzeichnung und Kontakt von Caravamo.", alternates: { canonical: "/impressum" } };
 export default function Page() {
   const o = site.operator;
   return <Legal title="Impressum" draft>

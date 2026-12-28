@@ -2,6 +2,10 @@ import { Check, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { JsonLd } from "@/components/layout/json-ld";
+import { topicForBed, topicForCategory } from "@/content/topics";
+import { slugify } from "@/lib/slug";
 import { ContactSheet, ReportSheet } from "@/components/market/contact";
 import { FloorplanDrawing, VehicleDrawing } from "@/components/market/drawing";
 import { FavoriteButton } from "@/components/market/favorites";
@@ -28,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${l.make} ${l.model}${l.firstRegistration ? ` (${l.firstRegistration.slice(0, 4)})` : ""}${l.price ? ` für ${money(l.price, l.currency)}` : ""}`;
   const description = `${l.title}. ${keySpecs(l).map((s) => s.value).join(", ")}. Standort ${l.postalCode} ${l.city}.`;
   const image = l.media.find((m) => m.kind === "image")?.url;
-  return { title, description, alternates: { canonical: `/fahrzeug/${l.slug}` }, openGraph: { title, description, ...(image?.startsWith("http") ? { images: [image] } : {}) } };
+  return { title, description, alternates: { canonical: `/fahrzeug/${l.slug}` }, openGraph: { title, description, url: `/fahrzeug/${l.slug}`, images: [image?.startsWith("http") ? { url: image, alt: `${l.make} ${l.model}` } : { url: `/fahrzeug/${l.slug}/vorschau`, width: 1200, height: 630, alt: `${l.make} ${l.model}` }] } };
 }
 
 function jsonLd(l: Listing) {
@@ -66,10 +70,8 @@ export default async function ListingPage({ params }: Props) {
   ];
   return (
     <div className="container-page py-6 pb-28 lg:py-8 lg:pb-16">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(l)).replace(/</g, "\\u003c") }} />
-      <nav aria-label="Brotkrumen" className="mb-4 text-[0.95rem] text-muted-foreground">
-        <Link href="/suche" className="hover:underline">Fahrzeuge</Link>{l.category && <> / <Link href={`/suche?typ=${l.category}`} className="hover:underline">{CATEGORIES[l.category].plural}</Link></>} / <span aria-current="page">{name}</span>
-      </nav>
+      <JsonLd data={jsonLd(l)} />
+      <Breadcrumbs className="mb-4" items={[...(caravan ? [] : [{ label: "Wohnmobile", href: "/wohnmobile" }]), ...(l.category ? [{ label: CATEGORIES[l.category].label, href: topicForCategory(l.category) }] : []), { label: name, href: `/fahrzeug/${l.slug}` }]} />
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="min-w-0"><Gallery media={l.media} name={name} /></div>
         <aside className="lg:sticky lg:top-24 lg:row-span-2 lg:self-start">
@@ -105,7 +107,7 @@ export default async function ListingPage({ params }: Props) {
                   {([["Länge", metres(l.lengthCm)], ["Breite", l.widthCm && metres(l.widthCm)], ["Höhe", l.heightCm && metres(l.heightCm)], ["Zul. Gesamtgewicht", l.gvwKg && `${num(l.gvwKg)} kg`], ["Fahrbereit", l.massKg && `${num(l.massKg)} kg`], ["Zuladung", payload && payload > 0 && `${num(payload)} kg`]] as [string, string | null | false | 0][])
                     .filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-muted-foreground">{k}</dt><dd className="nums font-display text-2xl font-semibold">{v}</dd></div>)}
                 </dl>
-                {l.gvwKg && !caravan && <p className="mt-5 max-w-2xl text-[0.98rem]">{l.gvwKg <= 3500 ? `Mit ${tonnes(l.gvwKg)} zulässigem Gesamtgewicht genügt in der Regel der Führerschein Klasse B.` : `Mit ${tonnes(l.gvwKg)} zulässigem Gesamtgewicht brauchst du in der Regel Klasse C1 oder eine ältere Fahrerlaubnis, die sie einschließt.`} Prüf vor dem Kauf, was in deinem Land und für deinen Führerschein gilt.</p>}
+                {l.gvwKg && !caravan && <p className="mt-5 max-w-2xl text-[0.98rem]">{l.gvwKg <= 3500 ? `Mit ${tonnes(l.gvwKg)} zulässigem Gesamtgewicht genügt in der Regel der Führerschein Klasse B.` : `Mit ${tonnes(l.gvwKg)} zulässigem Gesamtgewicht brauchst du derzeit in der Regel Klasse C1 oder eine ältere Fahrerlaubnis, die sie einschließt.`} <Link href="/ratgeber/fuehrerschein-wohnmobil" className="underline underline-offset-4">Mehr zum Führerschein</Link>{payload && payload > 0 ? <>, <Link href="/ratgeber/zuladung-berechnen" className="underline underline-offset-4">Zuladung nachrechnen</Link></> : null}</p>}
               </div>
               <p className="mt-2 text-[0.95rem] text-muted-foreground">Die Zeichnung zeigt den Fahrzeugtyp, nicht das konkrete Fahrzeug.</p>
             </section>
@@ -135,6 +137,10 @@ export default async function ListingPage({ params }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-[0.95rem] text-muted-foreground"><span>{l.publishedAt && `Online seit ${day(l.publishedAt)}`}</span><ReportSheet listingId={l.id} /></div>
         </div>
       </div>
+
+      <nav aria-label="Ähnliche Themen" className="mt-12 flex flex-wrap gap-2">
+        {[...(l.category ? [{ href: topicForCategory(l.category), label: `Alle ${CATEGORIES[l.category].plural}` }] : []), ...l.beds.map((b) => ({ href: topicForBed(b), label: `Mit ${BEDS[b].label}` })), { href: `/marken/${slugify(l.make)}`, label: `Mehr von ${l.make}` }].map((x) => <Link key={x.href} href={x.href} className="rounded-full border border-input px-4 py-1.5 font-medium hover:border-primary hover:bg-muted">{x.label}</Link>)}
+      </nav>
 
       {others.length > 0 && (
         <section className="mt-16"><h2 className="text-3xl">Ähnliche Fahrzeuge</h2><ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{others.map((x) => <li key={x.id}><ListingCard listing={x} /></li>)}</ul></section>

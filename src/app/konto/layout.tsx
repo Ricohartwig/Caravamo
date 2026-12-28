@@ -4,7 +4,7 @@ import { AccountNav } from "@/components/account/nav";
 import { getMyInquiries, requireAccount } from "@/lib/data/account";
 import { isDemo } from "@/lib/env";
 
-export const metadata: Metadata = { title: "Mein Konto", robots: { index: false } };
+export const metadata: Metadata = { title: { default: "Mein Konto", template: "%s | Caravamo" }, robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {

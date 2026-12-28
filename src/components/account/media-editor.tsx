@@ -7,12 +7,11 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { deleteMedia, reorderMedia } from "@/actions/account";
 import { Button } from "@/components/ui/button";
+import { HAS_VIDEO } from "@/config/plans";
 import { isDemo } from "@/lib/env";
 import type { Media } from "@/lib/types";
 import { compress, uploadImage, uploadVideo } from "@/lib/upload";
 import { cn } from "@/lib/utils";
-
-const hasVideoService = Boolean(process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID);
 
 function Tile({ media, index, onDelete, onFirst }: { media: Media; index: number; onDelete: () => void; onFirst: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: media.id });
@@ -107,13 +106,13 @@ export function MediaEditor({ listingId, media, onChange, maxImages, allowsVideo
           </SortableContext>
         </DndContext>
       )}
-      <div className="mt-5 flex flex-wrap items-center gap-3 border-t pt-4">
+      {HAS_VIDEO && <div className="mt-5 flex flex-wrap items-center gap-3 border-t pt-4">
         <Video aria-hidden className="size-5 text-muted-foreground" />
-        {!hasVideoService ? <p className="text-muted-foreground">Videos sind bald möglich.</p> : !allowsVideo ? <p className="text-muted-foreground">Ein Rundgang-Video gehört zum Extra „Mehr Bilder und Video“.</p> : (
+        {!allowsVideo ? <p className="text-muted-foreground">Ein Rundgang-Video gehört zum Extra „Mehr Bilder und Video“.</p> : (
           <><Button variant="outline" onClick={() => videoInput.current?.click()} disabled={Boolean(busy) || media.some((m) => m.kind === "video")}>Rundgang-Video hochladen</Button>
           <input ref={videoInput} type="file" accept="video/*" hidden onChange={(e) => { void addVideo(e.target.files?.[0]); e.target.value = ""; }} /></>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

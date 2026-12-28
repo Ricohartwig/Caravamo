@@ -9,23 +9,16 @@ import { getEurPerChf, getMakes, PAGE_SIZE, searchListings } from "@/lib/data/ma
 import { activeChips } from "@/lib/filter-chips";
 import { parseFilters, searchHref, type RawParams } from "@/lib/filters";
 import { isTop, num } from "@/lib/format";
-import { BEDS, CATEGORIES } from "@/lib/vehicle";
+import { CATEGORIES } from "@/lib/vehicle";
 
 type Props = { searchParams: Promise<RawParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const f = parseFilters(await searchParams);
-  const count = activeChips(f).length;
   const type = f.typ.length === 1 ? CATEGORIES[f.typ[0]].plural : null;
-  const bed = f.bett.length === 1 ? BEDS[f.bett[0]].label : null;
-  const title = type ? `${type} kaufen` : bed && count === 1 ? `Wohnmobile mit ${bed} kaufen` : "Wohnmobile und Wohnwagen kaufen";
-  // Typ- und Grundrissseiten dürfen in den Index, beliebige Filterkombinationen nicht.
-  const landing = count === 0 || (count === 1 && Boolean(type || bed));
-  return {
-    title, description: `${title} in Deutschland, Österreich und der Schweiz. Mit Filtern für Grundriss, Gewicht, Maße und Ausstattung.`,
-    alternates: { canonical: searchHref(landing ? { typ: f.typ, bett: f.bett, seite: f.seite } : { typ: f.typ.length === 1 ? f.typ : [] }) },
-    ...(landing ? {} : { robots: { index: false, follow: true } }),
-  };
+  const title = type ? `${type} suchen` : "Wohnmobile und Wohnwagen suchen";
+  // Suchergebnisse gehören nicht in den Index, dafür gibt es die Themenseiten unter /wohnmobile und /wohnwagen.
+  return { title, description: "Wohnmobile und Wohnwagen nach Grundriss, Gewicht, Maßen, Preis und Ausstattung filtern.", robots: { index: false, follow: true } };
 }
 
 export default async function SearchPage({ searchParams }: Props) {
@@ -38,12 +31,12 @@ export default async function SearchPage({ searchParams }: Props) {
     <div className="container-page grid gap-x-9 py-6 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:py-9">
       <aside aria-label="Filter" className="hidden lg:block">
         <h2 className="border-b pb-3 text-2xl">Filter</h2>
-        <FilterFields filters={f} makes={makes} />
+        <FilterFields filters={f} makes={makes.map((m) => m.make)} />
       </aside>
       <div>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1 className="text-3xl" aria-live="polite"><span className="nums">{num(total)}</span> {total === 1 && f.typ.length !== 1 ? "Fahrzeug" : heading}{place && f.umkreis ? ` im Umkreis von ${f.umkreis} km um ${place.place}` : ""}</h1>
-          <div className="flex w-full items-center justify-between gap-3 sm:w-auto"><FilterDrawer filters={f} makes={makes} total={total} active={chips.length} /><SortSelect filters={f} /></div>
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto"><FilterDrawer filters={f} makes={makes.map((m) => m.make)} total={total} active={chips.length} /><SortSelect filters={f} /></div>
         </div>
         {chips.length > 0 && (
           <ul className="mt-4 flex flex-wrap items-center gap-2">

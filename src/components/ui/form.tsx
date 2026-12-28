@@ -49,11 +49,11 @@ export function Segmented<T extends string>({ name, legend, value, onChange, opt
   name: string; legend: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string; hideLegend?: boolean;
 }) {
   return (
-    <fieldset className={cn("grid gap-1.5", className)}>
-      <legend className={cn("mb-1.5 font-medium", hideLegend && "sr-only")}>{legend}</legend>
+    <fieldset className={cn("min-w-0", className)}>
+      <legend className={cn("mb-1.5 font-medium leading-snug", hideLegend && "sr-only")}>{legend}</legend>
       <div className="flex rounded-md border border-input bg-background p-1">
         {options.map((o) => (
-          <label key={o.value} className="flex h-9 flex-1 cursor-pointer items-center justify-center rounded-sm px-3 text-center leading-none whitespace-nowrap has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-ring">
+          <label key={o.value} className="flex h-8.5 flex-1 cursor-pointer items-center justify-center rounded-sm px-3 text-center leading-none whitespace-nowrap has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-ring">
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
             {o.label}
           </label>

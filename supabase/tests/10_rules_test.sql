@@ -112,6 +112,7 @@ select t_assert((select count(*) from search_listings('{"q":"fjord testmarke"}')
 select t_assert((select count(*) from search_listings('{"lat":48.135,"lng":11.571,"radius":50}')) = 1, 'Umkreis 50 km um München');
 select t_assert((select round(distance_km) from search_listings('{"lat":48.135,"lng":11.571,"radius":300}', 'entfernung') offset 1 limit 1) between 235 and 250, 'Entfernung München-Zürich plausibel');
 select t_assert((select count(*) from listings where status <> 'active') = 0, 'Besucher sehen keine Entwürfe');
+select t_assert((select count from listing_makes() where make = 'Marke') = 11, 'Marken mit Anzahl');
 select t_expect_error('select * from inquiries', 'permission denied');
 select t_expect_error('select * from profiles', 'permission denied');
 select t_expect_error('select * from subscriptions', 'permission denied');

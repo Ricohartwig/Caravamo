@@ -43,7 +43,7 @@ export function Gallery({ media, name }: { media: Media[]; name: string }) {
         {current.kind === "video" ? <Video id={current.videoId!} /> : (
           <button type="button" onClick={() => setOpen(true)} className="h-full w-full" aria-label="Bild vergrößern">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.url} alt={alt(index)} fetchPriority="high" className="h-full w-full object-cover" />
+            <img src={current.url} srcSet={current.url === current.thumb ? undefined : `${current.thumb} 720w, ${current.url} 1920w`} sizes="(min-width: 1024px) 55vw, 100vw" alt={alt(index)} fetchPriority="high" className="h-full w-full object-cover" />
           </button>
         )}
         {n > 1 && <>

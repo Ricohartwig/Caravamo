@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Legal } from "@/components/layout/legal";
 import { operatorComplete, site } from "@/config/site";
-export const metadata: Metadata = { title: "Datenschutz", alternates: { canonical: "/datenschutz" } };
+export const metadata: Metadata = { title: "Datenschutz", description: "Welche Daten Caravamo verarbeitet, wozu und wie lange. Ohne Werbe- und Analyse-Cookies.", alternates: { canonical: "/datenschutz" } };
 export default function Page() {
   const o = site.operator;
   return <Legal title="Datenschutz" draft>

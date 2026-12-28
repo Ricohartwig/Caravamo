@@ -4,7 +4,8 @@ import { FavoritesCount } from "@/components/market/favorites";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import { isDemo } from "@/lib/env";
-import { CATEGORIES, keysOf } from "@/lib/vehicle";
+import { CATEGORIES } from "@/lib/vehicle";
+import { TOPICS } from "@/content/topics";
 import { AccountLink } from "./account-link";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
@@ -12,15 +13,16 @@ import { MobileMenu } from "./mobile-menu";
 const NAV = [
   { href: "/suche", label: "Fahrzeuge" },
   { href: "/haendler", label: "Händler" },
-  { href: "/preise", label: "Verkaufen und Preise" },
+  { href: "/preise", label: "Verkaufen" },
+  { href: "/ratgeber", label: "Ratgeber" },
 ];
 
 export function DemoBar() {
   if (!isDemo) return null;
   return (
-    <p className="bg-warning-soft px-4 py-1.5 text-center text-[0.95rem]">
+    <aside aria-label="Hinweis zum Demo-Modus" className="bg-warning-soft px-4 py-1.5 text-center text-[0.95rem]">
       <strong className="font-semibold">Demo-Modus:</strong> Fahrzeuge, Marken und Händler sind erfunden. Eingaben werden nicht gespeichert.
-    </p>
+    </aside>
   );
 }
 
@@ -45,14 +47,15 @@ export function Header() {
 
 export function Footer() {
   const groups = [
-    { title: "Fahrzeuge", links: keysOf(CATEGORIES).map((c) => ({ href: `/suche?typ=${c}`, label: CATEGORIES[c].plural })) },
-    { title: "Verkaufen", links: [{ href: "/konto/inserate/neu", label: "Fahrzeug inserieren" }, { href: "/preise", label: "Preise" }, { href: "/registrieren?typ=haendler", label: "Händler werden" }, { href: "/haendler", label: "Alle Händler" }] },
+    { title: "Fahrzeuge", links: [{ href: "/wohnmobile", label: "Alle Wohnmobile" }, ...TOPICS.filter((t) => t.group === "typ").map((t) => ({ href: t.path, label: CATEGORIES[t.category!].plural })), { href: "/marken", label: "Marken" }] },
+    { title: "Beliebte Suchen", links: TOPICS.filter((t) => t.group !== "typ").map((t) => ({ href: t.path, label: t.label })) },
+    { title: "Verkaufen", links: [{ href: "/konto/inserate/neu", label: "Fahrzeug inserieren" }, { href: "/preise", label: "Preise" }, { href: "/registrieren?typ=haendler", label: "Händler werden" }, { href: "/haendler", label: "Alle Händler" }, { href: "/ratgeber/wohnmobil-verkaufen", label: "Tipps zum Verkauf" }] },
     { title: "Rechtliches", links: [{ href: "/impressum", label: "Impressum" }, { href: "/datenschutz", label: "Datenschutz" }, { href: "/agb", label: "AGB" }, { href: "/ranking", label: "So sortieren wir" }] },
   ];
   return (
     <footer className="mt-auto bg-primary-dark text-white [--logo-cut:var(--color-primary-dark)]">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <div>
+      <div className="container-page grid gap-10 py-12 grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Logo className="text-white" />
           <p className="mt-4 max-w-xs text-white/80">{site.claim}.</p>
         </div>

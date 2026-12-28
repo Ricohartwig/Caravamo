@@ -3,7 +3,7 @@ import { Legal } from "@/components/layout/legal";
 import { PRIVATE_IMAGES, PURCHASES, RUNTIME_DAYS } from "@/config/plans";
 import { operatorComplete, site } from "@/config/site";
 import { cents } from "@/lib/format";
-export const metadata: Metadata = { title: "Allgemeine Geschäftsbedingungen", alternates: { canonical: "/agb" } };
+export const metadata: Metadata = { title: "Allgemeine Geschäftsbedingungen", description: "Die Bedingungen für Inserate, Händler-Pakete und Konten auf Caravamo.", alternates: { canonical: "/agb" } };
 export default function Page() {
   return <Legal title="Allgemeine Geschäftsbedingungen" draft>
     <h2>1. Worum es geht</h2><p>{operatorComplete ? site.operator.name : "Der im Impressum genannte Betreiber"} betreibt mit {site.name} einen Marktplatz für Wohnmobile und Wohnwagen. Kaufverträge kommen ausschließlich zwischen Käufer und Verkäufer zustande. Wir sind daran nicht beteiligt und prüfen die Fahrzeuge nicht.</p>

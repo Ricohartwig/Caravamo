@@ -124,19 +124,24 @@ export async function getDealers(): Promise<(Dealer & { stock: number })[]> {
   return (data ?? []).map((r) => ({ ...toDealer(r), stock: (r.listings as { count: number }[])[0]?.count ?? 0 })).filter((d) => d.stock > 0);
 }
 
-export async function getMakes(): Promise<string[]> {
-  if (isDemo) return [...new Set(demoListings.map((l) => l.make))].sort();
-  const { data } = await publicClient().from("listings").select("make").eq("status", "active").limit(5000);
-  return [...new Set((data ?? []).map((r) => r.make as string))].filter(Boolean).sort((a, b) => a.localeCompare(b, "de"));
-}
+export const getMakes = cache(async (): Promise<{ make: string; count: number }[]> => {
+  if (isDemo) return [...new Set(demoListings.map((l) => l.make))].sort().map((make) => ({ make, count: demoListings.filter((l) => l.make === make).length }));
+  const { data, error } = await publicClient().rpc("listing_makes");
+  if (error) throw new Error(`Marken nicht ladbar: ${error.message}`);
+  return ((data ?? []) as { make: string; count: number }[]).map((m) => ({ make: m.make, count: Number(m.count) }));
+});
 
 /** Alle öffentlichen Adressen für die Sitemap. */
 export async function getSitemapEntries() {
   if (isDemo) return { listings: demoListings.map((l) => ({ slug: l.slug, updatedAt: l.updatedAt })), dealers: demoDealers.map((d) => d.slug) };
   const supabase = publicClient();
-  const [{ data: listings }, { data: dealers }] = await Promise.all([
-    supabase.from("listings").select("slug, updated_at").eq("status", "active").order("published_at", { ascending: false }).limit(20000),
-    supabase.from("dealers").select("slug").neq("legal_name", "").limit(5000),
-  ]);
-  return { listings: (listings ?? []).map((l) => ({ slug: l.slug as string, updatedAt: l.updated_at as string })), dealers: (dealers ?? []).map((d) => d.slug as string) };
+  // Die API liefert höchstens 1.000 Zeilen pro Abruf, deshalb seitenweise. Eine Sitemap fasst 50.000 Adressen.
+  const listings: { slug: string; updatedAt: string }[] = [];
+  for (let from = 0; from < 45_000; from += 1000) {
+    const { data, error } = await supabase.from("listings").select("slug, updated_at").eq("status", "active").order("id").range(from, from + 999);
+    if (error) throw new Error(`Sitemap nicht ladbar: ${error.message}`);
+    listings.push(...(data ?? []).map((l) => ({ slug: l.slug as string, updatedAt: l.updated_at as string })));
+    if ((data ?? []).length < 1000) break;
+  }
+  return { listings, dealers: (await getDealers()).map((d) => d.slug) };
 }

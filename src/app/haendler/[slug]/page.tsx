@@ -2,6 +2,8 @@ import { Clock, Globe, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { JsonLd } from "@/components/layout/json-ld";
 import { ContactSheet } from "@/components/market/contact";
 import { ListingCard } from "@/components/market/listing-card";
 import { ClickMap } from "@/components/market/map";
@@ -35,7 +37,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
   const chip = "rounded-full border px-3.5 py-1.5 font-medium";
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <JsonLd data={ld} />
       <header className="relative isolate bg-primary text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {d.coverUrl && <><img src={d.coverUrl} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-primary-dark/70" /></>}
@@ -48,7 +50,8 @@ export default async function DealerPage({ params, searchParams }: Props) {
           <ContactSheet dealerId={d.id} seller={d.name} label="Nachricht schreiben" size="md" className="max-sm:col-span-2" />
         </div>
       </header>
-      <div className="container-page grid gap-x-10 gap-y-10 py-9 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <Breadcrumbs className="container-page pt-5" items={[{ label: "Händler", href: "/haendler" }, { label: d.name, href: `/haendler/${d.slug}` }]} />
+      <div className="container-page grid gap-x-10 gap-y-10 py-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           <section id="bestand" className="scroll-mt-20">
             <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-3xl">{plural(total, "Fahrzeug", "Fahrzeuge")}</h2></div>
@@ -79,7 +82,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
               <li className="flex gap-2.5"><MapPin aria-hidden className="size-5 shrink-0 text-muted-foreground" /><span>{d.street}<br />{d.postalCode} {d.city}</span></li>
             </ul>
           </div>
-          {d.openingHours.length > 0 && <div><h2 className="text-2xl">Öffnungszeiten</h2><dl className="mt-3 grid gap-2">{d.openingHours.map((h) => <div key={h.day} className="flex gap-2.5"><Clock aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" /><span><dt className="font-medium">{h.day}</dt><dd className="nums text-muted-foreground">{h.hours}</dd></span></div>)}</dl></div>}
+          {d.openingHours.length > 0 && <div><h2 className="text-2xl">Öffnungszeiten</h2><dl className="mt-3 grid gap-2">{d.openingHours.map((h) => <div key={h.day}><dt className="flex items-center gap-2.5 font-medium"><Clock aria-hidden className="size-5 shrink-0 text-muted-foreground" />{h.day}</dt><dd className="nums pl-7.5 text-muted-foreground">{h.hours}</dd></div>)}</dl></div>}
           {d.lat !== null && d.lng !== null && <ClickMap lat={d.lat} lng={d.lng} label={d.name} address={`${d.street}, ${d.postalCode} ${d.city}`} />}
         </aside>
       </div>

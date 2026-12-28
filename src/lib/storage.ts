@@ -8,7 +8,9 @@ const bucket = process.env.R2_BUCKET ?? "";
 export const storageReady = Boolean(account && bucket && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY);
 
 const client = () => new AwsClient({ accessKeyId: process.env.R2_ACCESS_KEY_ID!, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!, service: "s3", region: "auto" });
-const objectUrl = (key: string) => `https://${account}.r2.cloudflarestorage.com/${bucket}/${key}`;
+/** R2_ENDPOINT nur setzen, wenn der Bucket in einer Jurisdiktion liegt, z. B. https://<konto>.eu.r2.cloudflarestorage.com */
+const endpoint = (process.env.R2_ENDPOINT || `https://${account}.r2.cloudflarestorage.com`).replace(/\/$/, "");
+const objectUrl = (key: string) => `${endpoint}/${bucket}/${key}`;
 
 /** Typ und Größe sind mitsigniert: Eine andere Datei lässt sich mit dieser Adresse nicht hochladen. */
 export async function presignPut(key: string, contentType: string, bytes: number) {

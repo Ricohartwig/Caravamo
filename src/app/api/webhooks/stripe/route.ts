@@ -1,9 +1,9 @@
-import { revalidatePath } from "next/cache";
 import type Stripe from "stripe";
 import { isPurchase, PURCHASES } from "@/config/plans";
 import { site } from "@/config/site";
 import { sendMail } from "@/lib/email";
 import { cents } from "@/lib/format";
+import { revalidateMarket } from "@/lib/revalidate";
 import { stripe, stripeReady, syncSubscription } from "@/lib/stripe";
 import { adminClient } from "@/lib/supabase/server";
 
@@ -18,8 +18,7 @@ async function fulfil(session: Stripe.Checkout.Session) {
   const { data: applied, error } = await db.rpc("apply_listing_purchase", { p_listing: listingId, p_user: userId, p_upgrade: purchase, p_session: session.id, p_amount: session.amount_total, p_currency: session.currency });
   if (error) throw new Error(`Buchung fehlgeschlagen: ${error.message}`);
   const { data: l } = await db.from("listings").select("slug, make, model, status").eq("id", listingId).maybeSingle();
-  if (l?.slug) revalidatePath(`/fahrzeug/${l.slug}`);
-  revalidatePath("/");
+  revalidateMarket(l?.slug);
   const to = session.customer_details?.email;
   if (applied && l && to) {
     const live = l.status === "active";
@@ -51,6 +50,7 @@ export async function POST(request: Request) {
       case "customer.subscription.updated":
       case "customer.subscription.deleted":
         await syncSubscription(event.data.object.id);
+        revalidateMarket();
         break;
       case "invoice.payment_failed": {
         const invoice = event.data.object;

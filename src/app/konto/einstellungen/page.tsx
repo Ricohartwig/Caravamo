@@ -3,6 +3,8 @@ import { DeleteForm, PasswordForm, ProfileForm } from "@/components/account/sett
 import { Button } from "@/components/ui/button";
 import { requireAccount } from "@/lib/data/account";
 
+export const metadata = { title: "Einstellungen" };
+
 export default async function Settings() {
   const account = await requireAccount("/konto/einstellungen");
   return (

@@ -4,6 +4,8 @@ import { DealerForm } from "@/components/account/dealer-form";
 import { Notice, VerifiedMark } from "@/components/ui/badge";
 import { requireAccount } from "@/lib/data/account";
 
+export const metadata = { title: "Händlerprofil" };
+
 export default async function DealerProfile() {
   const { dealer } = await requireAccount("/konto/haendlerprofil");
   if (!dealer) redirect("/konto");

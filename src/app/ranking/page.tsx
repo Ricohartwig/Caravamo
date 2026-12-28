@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Legal } from "@/components/layout/legal";
-export const metadata: Metadata = { title: "So sortieren wir", alternates: { canonical: "/ranking" } };
+export const metadata: Metadata = { title: "So sortieren wir", description: "Wie die Reihenfolge der Suchergebnisse entsteht und wie bezahlte Top-Inserate gekennzeichnet sind.", alternates: { canonical: "/ranking" } };
 export default function Page() {
   return <Legal title="So sortieren wir">
     <p>Die Suche zeigt nur Fahrzeuge, die zu deinen Filtern passen. In welcher Reihenfolge sie erscheinen, bestimmst du selbst.</p>

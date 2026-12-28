@@ -6,6 +6,8 @@ import { hasActivePlan, requireAccount } from "@/lib/data/account";
 import { isDemo } from "@/lib/env";
 import { cents, day } from "@/lib/format";
 
+export const metadata = { title: "Paket und Rechnungen" };
+
 export default async function Billing({ searchParams }: { searchParams: Promise<{ zahlung?: string }> }) {
   const [account, { zahlung }] = await Promise.all([requireAccount("/konto/abo"), searchParams]);
   if (!account.dealer) redirect("/konto");

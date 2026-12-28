@@ -7,6 +7,9 @@ export const RUNTIME_DAYS = 30;
 export const PRIVATE_IMAGES = 8;
 export const DEALER_IMAGES = 30;
 
+/** Videos nur bewerben, wenn Bunny Stream verbunden ist. */
+export const HAS_VIDEO = Boolean(process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID);
+
 export const PURCHASES = {
   inserat: {
     name: "Inserat für 30 Tage",
@@ -21,8 +24,8 @@ export const PURCHASES = {
     lookupKey: { private: "caravamo-upgrade-top", dealer: "caravamo-upgrade-top" },
   },
   medien: {
-    name: "Mehr Bilder und Video",
-    description: "Bis zu 25 Bilder und ein Rundgang-Video für dieses Inserat",
+    name: HAS_VIDEO ? "Mehr Bilder und Video" : "Mehr Bilder",
+    description: HAS_VIDEO ? "Bis zu 25 Bilder und ein Rundgang-Video für dieses Inserat" : "Bis zu 25 Bilder für dieses Inserat",
     amount: { private: 990, dealer: 990 },
     lookupKey: { private: "caravamo-upgrade-medien", dealer: "caravamo-upgrade-medien" },
   },
@@ -47,7 +50,7 @@ export const isPlan = (v: unknown): v is PlanId => DEALER_PLANS.some((p) => p.id
 
 export const DEALER_FEATURES = [
   "Eigene Händlerseite mit Logo, Titelbild, Öffnungszeiten und Karte",
-  "Bis zu 30 Bilder und ein Rundgang-Video pro Fahrzeug",
+  HAS_VIDEO ? "Bis zu 30 Bilder und ein Rundgang-Video pro Fahrzeug" : "Bis zu 30 Bilder pro Fahrzeug",
   "Alle Anfragen im Dashboard und per E-Mail",
   "Fahrzeuge jederzeit austauschen, solange das Kontingent reicht",
 ];
