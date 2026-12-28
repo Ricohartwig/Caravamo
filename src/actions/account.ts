@@ -21,6 +21,7 @@ const PROBLEMS: Record<string, string> = {
   incomplete: "Es fehlen noch Pflichtangaben.", image_required: "Lade mindestens ein Bild hoch.", unknown_postal_code: "Diese Postleitzahl kennen wir nicht. Prüf bitte PLZ und Land.",
   imprint_required: "Ergänze zuerst Anschrift, Telefon und Impressum in deinem Händlerprofil.", subscription_required: "Dafür brauchst du ein Händler-Paket oder ein Einzelinserat.",
   quota_reached: "Dein Paket ist voll. Pausiere ein Fahrzeug oder wechsle in ein größeres Paket.", payment_required: "Das Inserat ist noch nicht bezahlt oder abgelaufen.",
+  blocked: "Dieses Inserat ist gesperrt. Bitte schreib uns, wenn du das für einen Irrtum hältst.",
   not_found: "Dieses Inserat gibt es nicht mehr.", not_active: "Dieses Inserat ist gerade nicht online.",
 };
 const explain = (message: string) => PROBLEMS[Object.keys(PROBLEMS).find((k) => message.includes(k)) ?? ""] ?? "Das hat nicht geklappt. Bitte versuch es noch einmal.";

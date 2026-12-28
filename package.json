@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test:db": "./scripts/test-db.sh",
+    "stripe:setup": "tsx --env-file=.env.local scripts/stripe-setup.mts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

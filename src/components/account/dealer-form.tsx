@@ -1,6 +1,7 @@
 "use client";
 import { ImageUp } from "lucide-react";
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { toast } from "sonner";
 import { saveDealer } from "@/actions/account";
 import { Notice } from "@/components/ui/badge";
@@ -37,7 +38,7 @@ function ImageSlot({ kind, label, hint, url: initial, className }: { kind: "logo
 }
 
 export function DealerForm({ dealer: d }: { dealer: Dealer }) {
-  const [state, action, pending] = useActionState(saveDealer, null);
+  const [state, action, pending] = useFormAction(saveDealer);
   const err = state && !state.ok ? state.errors : undefined;
   const input = (name: keyof Dealer, label: string, props: React.ComponentProps<"input"> & { hint?: string; optional?: boolean; wrap?: string } = {}) => {
     const { hint, optional, wrap, ...rest } = props;
@@ -50,7 +51,7 @@ export function DealerForm({ dealer: d }: { dealer: Dealer }) {
         <ImageSlot kind="logo" label="Logo" hint="Am besten quadratisch" url={d.logoUrl} className="size-36 bg-background" />
         <ImageSlot kind="cover" label="Titelbild" hint="Querformat, z. B. dein Hof oder Ausstellungsraum" url={d.coverUrl} className="h-36 w-full" />
       </div>
-      <form action={action} className="grid gap-8" noValidate>
+      <form method="post" onSubmit={action} className="grid gap-8" noValidate>
         <section className={group}><h2 className="text-2xl">Auftritt</h2>
           {input("name", "Name des Betriebs", { autoComplete: "organization" })}
           <Field label="Beschreibung" optional error={err?.description}>{(p) => <Textarea {...p} name="description" rows={6} defaultValue={d.description} maxLength={4000} placeholder="Schwerpunkte, Marken, Service, Werkstatt" />}</Field>

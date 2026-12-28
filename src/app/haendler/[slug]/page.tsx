@@ -39,13 +39,13 @@ export default async function DealerPage({ params, searchParams }: Props) {
       <header className="relative isolate bg-primary text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {d.coverUrl && <><img src={d.coverUrl} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-primary-dark/70" /></>}
-        <div className={cn("container-page flex flex-wrap items-end gap-5 py-9", d.coverUrl && "pt-32 lg:pt-44")}>
+        <div className={cn("container-page grid grid-cols-[auto_1fr] items-center gap-5 py-8 sm:grid-cols-[auto_1fr_auto] sm:py-9", d.coverUrl && "pt-32 lg:pt-44")}>
           <div className="grid size-20 place-items-center overflow-hidden rounded-lg bg-white font-display text-4xl font-semibold text-primary">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {d.logoUrl ? <img src={d.logoUrl} alt={`Logo von ${d.name}`} className="h-full w-full object-contain" /> : d.name.slice(0, 1)}
           </div>
-          <div className="min-w-0 flex-1"><h1 className="text-4xl">{d.name}</h1><p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-white/85"><span>{d.postalCode} {d.city}, {COUNTRIES[d.country]}</span>{d.verification === "verified" && <VerifiedMark className="text-[#a9dcc2]" />}</p></div>
-          <ContactSheet dealerId={d.id} seller={d.name} label="Nachricht schreiben" size="md" />
+          <div className="min-w-0"><h1 className="text-3xl sm:text-4xl">{d.name}</h1><p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-white/85"><span>{d.postalCode} {d.city}, {COUNTRIES[d.country]}</span>{d.verification === "verified" && <VerifiedMark className="text-[#a9dcc2]" />}</p></div>
+          <ContactSheet dealerId={d.id} seller={d.name} label="Nachricht schreiben" size="md" className="max-sm:col-span-2" />
         </div>
       </header>
       <div className="container-page grid gap-x-10 gap-y-10 py-9 lg:grid-cols-[minmax(0,1fr)_20rem]">

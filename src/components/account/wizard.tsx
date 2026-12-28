@@ -25,7 +25,7 @@ const FIELDS: (keyof Draft)[][] = [
 ];
 const MAKES = ["Adria", "Bürstner", "Carado", "Challenger", "Chausson", "Clever", "Concorde", "Dethleffs", "Eura Mobil", "Fendt", "Font Vendôme", "Ford", "Frankia", "Globecar", "Hobby", "Hymer", "Itineo", "Kabe", "Karmann-Mobil", "Knaus", "La Strada", "LMC", "Malibu", "McLouis", "Mercedes-Benz", "Mobilvetta", "Mooveo", "Morelo", "Niesmann+Bischoff", "Pilote", "Pössl", "Rapido", "Roller Team", "Sunlight", "Tabbert", "T@B", "VW", "Weinsberg", "Westfalia", "Wilk"];
 
-export function Wizard({ listing, seller, paid, canPublishWithPlan }: { listing: Listing | null; seller: "private" | "dealer"; paid: boolean; canPublishWithPlan: boolean }) {
+export function Wizard({ listing, seller, dealer, paid, canPublishWithPlan }: { listing: Listing | null; seller: "private" | "dealer"; dealer: Listing["dealer"]; paid: boolean; canPublishWithPlan: boolean }) {
   const router = useRouter();
   const [id, setId] = useState(listing?.id ?? null);
   const [draft, setDraft] = useState<Draft>(() => toDraft(listing));
@@ -101,19 +101,19 @@ export function Wizard({ listing, seller, paid, canPublishWithPlan }: { listing:
 
   const preview = useMemo<Listing>(() => {
     const n = (v: string) => (v ? Number(v.replace(/\D/g, "")) : null);
-    return { ...(listing ?? { id: "vorschau", slug: "vorschau", status: "draft", sellerType: seller, dealer: null, priceEur: null, lat: null, lng: null, maxImages: 8, allowsVideo: false, topUntil: null, publishedAt: null, expiresAt: null, updatedAt: "" }),
+    return { ...(listing ?? { id: "vorschau", slug: "vorschau", status: "draft", sellerType: seller, dealer, priceEur: null, lat: null, lng: null, maxImages: 8, allowsVideo: false, topUntil: null, publishedAt: null, expiresAt: null, updatedAt: "" }),
       title: draft.title, category: draft.category || null, condition: draft.condition, make: draft.make || "Marke", model: draft.model || "Modell", baseVehicle: draft.baseVehicle, firstRegistration: draft.firstRegistration ? `${draft.firstRegistration}-01` : null,
       mileageKm: n(draft.mileageKm), powerKw: n(draft.powerKw), gearbox: draft.gearbox || null, fuel: draft.fuel || null, emissionClass: "", previousOwners: null, gvwKg: n(draft.gvwKg), massKg: n(draft.massKg), sleeps: n(draft.sleeps), seats: n(draft.seats),
       lengthCm: n(draft.lengthCm), widthCm: n(draft.widthCm), heightCm: n(draft.heightCm), beds: draft.beds, features: draft.features, huUntil: null, gasUntil: null, description: draft.description, price: n(draft.price), currency: draft.currency,
       negotiable: draft.negotiable, vatDeductible: draft.vatDeductible, postalCode: draft.postalCode, city: draft.city || "Ort", country: draft.country, media } as Listing;
-  }, [draft, listing, media, seller]);
+  }, [draft, listing, media, seller, dealer]);
 
   return (
     <div>
       <nav aria-label="Schritte" className="scrollbar-none -mx-4 overflow-x-auto px-4">
         <ol className="flex min-w-max border-b">
           {STEPS.map((label, i) => {
-            const done = i < 5 && !missing.some((m) => m.step === i) && FIELDS[i].some((k) => (Array.isArray(draft[k]) ? (draft[k] as string[]).length : draft[k] && draft[k] !== "gebraucht" && draft[k] !== "EUR" && draft[k] !== "DE"));
+            const done = i < 5 && !missing.some((m) => m.step === i) && (i === 3 || FIELDS[i].some((k) => (Array.isArray(draft[k]) ? (draft[k] as string[]).length : draft[k] && draft[k] !== "gebraucht" && draft[k] !== "EUR" && draft[k] !== "DE")));
             return (
               <li key={label}>
                 <button type="button" onClick={() => void goto(i)} aria-current={i === step ? "step" : undefined} className={cn("-mb-px flex items-center gap-1.5 border-b-3 border-transparent px-3 py-3 font-medium whitespace-nowrap hover:bg-muted", i === step ? "border-accent font-semibold" : "text-muted-foreground")}>

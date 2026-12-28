@@ -1,7 +1,7 @@
 "use client";
 import { SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Segmented, Select } from "@/components/ui/form";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -14,11 +14,17 @@ import { FloorplanDrawing } from "./drawing";
 const PRICES = [5000, 10000, 15000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 100000, 120000, 150000, 200000];
 const MAIN_FEATURES: Feature[] = ["solar", "lifepo4", "markise", "ahk", "standheizung", "klima", "fahrradtraeger"];
 
+/** Zeigt Änderungen sofort an, während die Ergebnisse noch laden. Schnelle Klicks bauen aufeinander auf. */
 function useApply(filters: Filters) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const apply = (patch: Partial<Filters>) => start(() => router.replace(searchHref({ ...filters, seite: 1, ...patch }), { scroll: false }));
-  return { apply, pending };
+  const [current, setCurrent] = useOptimistic(filters);
+  const apply = (patch: Partial<Filters>) => start(() => {
+    const next = { ...current, seite: 1, ...patch };
+    setCurrent(next);
+    router.replace(searchHref(next), { scroll: false });
+  });
+  return { current, apply, pending };
 }
 
 /** Übernimmt Texteingaben erst mit Enter oder beim Verlassen des Feldes. */
@@ -53,14 +59,14 @@ const Group = ({ title, open, children }: { title: string; open?: boolean; child
   </details>
 );
 
-export function FilterFields({ filters: f, makes }: { filters: Filters; makes: string[] }) {
-  const { apply, pending } = useApply(f);
+export function FilterFields({ filters, makes }: { filters: Filters; makes: string[] }) {
+  const { current: f, apply, pending } = useApply(filters);
   const cur = f.waehrung ?? "EUR";
   const year = new Date().getFullYear();
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const m = (cm: number) => `${(cm / 100).toLocaleString("de-DE")} m`;
   return (
-    <div className={cn("transition-opacity", pending && "opacity-60")} aria-busy={pending}>
+    <div aria-busy={pending}>
       <Group title="Fahrzeugtyp" open>
         <div className="grid grid-cols-2 gap-x-3 lg:grid-cols-1">
           {keysOf(CATEGORIES).map((c) => <Checkbox key={c} label={CATEGORIES[c].label} checked={f.typ.includes(c)} onChange={() => apply({ typ: toggle(f.typ, c) })} />)}
@@ -152,12 +158,12 @@ export function FilterDrawer({ filters, makes, total, active }: { filters: Filte
 }
 
 export function SortSelect({ filters }: { filters: Filters }) {
-  const { apply } = useApply(filters);
+  const { current, apply } = useApply(filters);
   return (
     <label className="flex items-center gap-2">
       <span className="hidden whitespace-nowrap text-muted-foreground sm:inline">Sortieren nach</span>
       <span className="sr-only sm:hidden">Sortieren nach</span>
-      <Select value={filters.sort} onChange={(e) => apply({ sort: e.target.value as Sort })} className="min-w-44">
+      <Select value={current.sort} onChange={(e) => apply({ sort: e.target.value as Sort })} className="min-w-44">
         {keysOf(SORTS).filter((s) => s !== "entfernung" || filters.plz).map((s) => <option key={s} value={s}>{SORTS[s]}</option>)}
       </Select>
     </label>

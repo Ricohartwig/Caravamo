@@ -11,7 +11,7 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
   return (
     <>
       <h1 className="mb-5 text-4xl">{listing ? [listing.make, listing.model].filter(Boolean).join(" ") || "Entwurf bearbeiten" : "Fahrzeug inserieren"}</h1>
-      <Wizard key={id} listing={listing} seller={account.dealer ? "dealer" : "private"} paid={isPaid(listing?.expiresAt)} canPublishWithPlan={hasActivePlan(account)} />
+      <Wizard key={id} listing={listing} seller={account.dealer ? "dealer" : "private"} dealer={account.dealer} paid={isPaid(listing?.expiresAt)} canPublishWithPlan={hasActivePlan(account)} />
     </>
   );
 }

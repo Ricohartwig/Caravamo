@@ -55,7 +55,7 @@ export function HeroSearch({ children }: { children: React.ReactNode }) {
               <legend className="mb-2 font-medium">Was suchst du?</legend>
               <div className="grid grid-cols-3 gap-2">
                 {keysOf(CATEGORIES).map((c) => (
-                  <label key={c} className={cn("grid cursor-pointer gap-1 rounded-md border px-2 pt-2 pb-1.5 text-center text-[0.98rem] leading-tight hover:border-primary has-focus-visible:outline-3 has-focus-visible:outline-ring", type === c && "border-primary bg-muted font-semibold outline-2 -outline-offset-2 outline-primary")}>
+                  <label key={c} className={cn("grid cursor-pointer gap-1 rounded-md border px-1 pt-2 pb-1.5 text-center text-[0.88rem] leading-tight sm:px-2 sm:text-[0.98rem] hover:border-primary has-focus-visible:outline-3 has-focus-visible:outline-ring", type === c && "border-primary bg-muted font-semibold outline-2 -outline-offset-2 outline-primary")}>
                     <input type="checkbox" name="typ" value={c} checked={type === c} onChange={() => setType(type === c ? null : c)} className="sr-only" />
                     <VehicleDrawing category={c} scaleTo={780} paint={{ body: "#dbe3e8", accent: "#f0a51f" }} />
                     {CATEGORIES[c].label}

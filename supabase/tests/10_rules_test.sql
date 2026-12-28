@@ -125,4 +125,11 @@ select sync_dealer_subscription((select id from dealers), 'sub_2', 'haendler-pak
 select t_assert((select count(*) from listings where dealer_id is not null and status = 'active' and expires_at is null) = 0, 'Kündigung pausiert alle Paketinserate');
 select set_chf_rate(1.10);
 select t_assert((select price_eur from listings where title = 'Bus 1') = round(80001 * 1.10), 'Neuer Wechselkurs rechnet Preise neu');
+
+-- Sperre
+update listings set blocked_at = now() where title = 'Kastenwagen A';
+select t_assert((select status from listings where title = 'Kastenwagen A') = 'paused', 'Gesperrtes Inserat geht offline');
+select t_expect_error('select t_status(''Kastenwagen A'', ''00000000-0000-0000-0000-00000000000a'', ''active'')', 'blocked');
+select apply_listing_purchase((select id from listings where title = 'Kastenwagen A'), '00000000-0000-0000-0000-00000000000a', 'inserat', 'cs_9', 499, 'eur');
+select t_assert((select status from listings where title = 'Kastenwagen A') = 'paused', 'Auch eine Zahlung hebt die Sperre nicht auf');
 \echo ALLE DATENBANKTESTS BESTANDEN

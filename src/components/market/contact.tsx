@@ -1,7 +1,7 @@
 "use client";
 import { CircleCheck, Flag, Mail } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { reportListing, sendInquiry } from "@/actions/contact";
 import { Notice } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,14 +13,14 @@ const Done = ({ message }: { message: string }) => (
 );
 
 export function ContactSheet({ listingId, dealerId, seller, subject, label = "Anbieter kontaktieren", className, size = "lg" }: { listingId?: string; dealerId?: string; seller: string; subject?: string; label?: string; className?: string; size?: "md" | "lg" }) {
-  const [state, action, pending] = useActionState(sendInquiry, null);
+  const [state, action, pending] = useFormAction(sendInquiry);
   const err = state && !state.ok ? state.errors : undefined;
   return (
     <Sheet>
       <SheetTrigger asChild><Button variant="accent" size={size} className={className}><Mail aria-hidden />{label}</Button></SheetTrigger>
       <SheetContent title={`Nachricht an ${seller}`}>
         {state?.ok ? <Done message={state.message} /> : (
-          <form action={action} className="grid gap-4" noValidate>
+          <form method="post" onSubmit={action} className="grid gap-4" noValidate>
             {subject && <p className="rounded-md bg-muted px-3 py-2">Es geht um: <strong className="font-semibold">{subject}</strong></p>}
             {state && !state.ok && <Notice tone="danger" title={state.message} />}
             <input type="hidden" name="listingId" value={listingId ?? ""} /><input type="hidden" name="dealerId" value={dealerId ?? ""} />
@@ -39,14 +39,14 @@ export function ContactSheet({ listingId, dealerId, seller, subject, label = "An
 }
 
 export function ReportSheet({ listingId }: { listingId: string }) {
-  const [state, action, pending] = useActionState(reportListing, null);
+  const [state, action, pending] = useFormAction(reportListing);
   const err = state && !state.ok ? state.errors : undefined;
   return (
     <Sheet>
       <SheetTrigger className="inline-flex items-center gap-2 text-[0.95rem] text-muted-foreground underline underline-offset-4 hover:text-foreground"><Flag aria-hidden className="size-4" />Inserat melden</SheetTrigger>
       <SheetContent title="Inserat melden" description="Stimmt etwas nicht? Wir prüfen jede Meldung.">
         {state?.ok ? <Done message={state.message} /> : (
-          <form action={action} className="grid gap-4" noValidate>
+          <form method="post" onSubmit={action} className="grid gap-4" noValidate>
             {state && !state.ok && <Notice tone="danger" title={state.message} />}
             <input type="hidden" name="listingId" value={listingId} />
             <Field label="Grund">{(p) => (
